@@ -140,7 +140,7 @@ CREATE TABLE DesignPart(
     design_id INTEGER UNSIGNED,
     manufacturer VARCHAR(100),
     manufacturer_part_id VARCHAR(100),
-    quantity INTEGER UNSIGNED NOT NULL,
+    quantity INTEGER UNSIGNED NOT NULL CHECK (quantity > 0),
     PRIMARY KEY (design_id, manufacturer, manufacturer_part_id),
     FOREIGN KEY (design_id) REFERENCES Design(design_id)
     ON UPDATE CASCADE ON DELETE CASCADE,

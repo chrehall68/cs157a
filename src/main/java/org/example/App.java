@@ -14,10 +14,11 @@ public class App
 {
     public static void main( String[] args )
     {
-        System.out.println( "Hello World!" );
+        String username = System.getenv("MYSQL_USERNAME");
+        String password = System.getenv("MYSQL_PASSWORD");
+        System.out.println( "Logging in to database with user " + username + " and password " + password);
         try{
-            Connection c = DriverManager.getConnection("jdbc:mysql://127.0.0.1:3306/tempschema", "root", "password");
-
+            Connection c = DriverManager.getConnection("jdbc:mysql://127.0.0.1:3306/pcparts", username, password);
             PreparedStatement s = c.prepareStatement("SELECT COUNT(*) as cnt FROM User WHERE user_id = ?;");
             s.setInt(1, 2);
             ResultSet r = s.executeQuery();
