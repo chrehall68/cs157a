@@ -1,4 +1,5 @@
 -- setup
+drop schema if exists pcparts;
 create schema pcparts;
 use pcparts;
 
@@ -174,4 +175,138 @@ CREATE TABLE VendorManager(
     ON UPDATE CASCADE ON DELETE CASCADE
 );
 
--- TODO - add filler data here:
+-- Filler Data
+INSERT INTO User (display_name, password, is_admin) VALUES
+  ('Alice',   'hash_alice_1', TRUE),
+  ('Bob',     'hash_bob_2',   FALSE),
+  ('Charlie', 'hash_charlie', FALSE),
+  ('Diana',   'hash_diana',   TRUE);
+
+INSERT INTO Social (user_id, link, description) VALUES
+  (1,'https://twitter.com/alice','PC builds & tips'),
+  (1,'https://github.com/alice','Personal projects'),
+  (2,'https://www.linkedin.com/in/bob','Budget builder'),
+  (3,'https://example.com/charlie','Workstation notes');
+
+INSERT INTO Vendor (name, website_link) VALUES
+  ('Newegg','https://www.newegg.com'),
+  ('Micro Center','https://www.microcenter.com'),
+  ('Amazon','https://www.amazon.com'),
+  ('Best Buy','https://www.bestbuy.com');
+
+INSERT INTO Design (user_id, nickname, description, visibility, status, creation_date) VALUES
+  (1,'Alice Gaming Rig','1440p high-FPS gaming','public','built','2024-09-20'),
+  (2,'Bob Budget Build','Solid 1080p value','public','planning',NULL),
+  (3,'Charlie Workstation','Content & ML workloads','private','assembling',NULL);
+
+INSERT INTO Tag (tag_text) VALUES
+  ('gaming'),('budget'),('workstation'),('silent'),('RGB');
+
+-- Design 1: gaming + RGB
+INSERT INTO DesignTag (design_id, tag_id) VALUES
+  (1,1),(1,5);
+-- Design 2: budget
+INSERT INTO DesignTag (design_id, tag_id) VALUES
+  (2,2);
+-- Design 3: workstation
+INSERT INTO DesignTag (design_id, tag_id) VALUES
+  (3,3),(3,4);
+
+INSERT INTO Part (manufacturer, manufacturer_part_id) VALUES
+  ('Intel','i7-13700K'),
+  ('AMD','Ryzen 5 5600X'),
+  ('NVIDIA','RTX 4070'),
+  ('AMD','RX 6800'),
+  ('Corsair','Vengeance-16-3200'),
+  ('G.Skill','Ripjaws-32-3600'),
+  ('ASUS','ROG-B550-F'),
+  ('MSI','MAG-Z690-TOMAHAWK'),
+  ('Noctua','NH-D15'),
+  ('Corsair','H100i'),
+  ('Corsair','RM850x'),
+  ('EVGA','750G5'),
+  ('Samsung','970-EVO-Plus-1TB'),
+  ('Seagate','Barracuda-2TB'),
+  ('Crucial','MX500-1TB');
+
+
+INSERT INTO CPU (manufacturer, manufacturer_part_id, clock_speed_ghz, power_draw_w, cores) VALUES
+  ('Intel','i7-13700K', 4, 125, 16),
+  ('AMD','Ryzen 5 5600X', 4,  65,  6);
+
+INSERT INTO GPU (manufacturer, manufacturer_part_id, clock_speed_ghz, vram_gb, power_draw_w, tflops) VALUES
+  ('NVIDIA','RTX 4070', 2, 12, 200, 29),
+  ('AMD','RX 6800',    2, 16, 250, 20);
+
+INSERT INTO RAM (manufacturer, manufacturer_part_id, clock_speed_mhz, ram_gb, num_sticks) VALUES
+  ('Corsair','Vengeance-16-3200', 3200, 16, 2),
+  ('G.Skill','Ripjaws-32-3600',   3600, 32, 2);
+
+INSERT INTO Motherboard (manufacturer, manufacturer_part_id, pcie_slots, ram_slots, cpu_slots, max_memory_gb) VALUES
+  ('ASUS','ROG-B550-F',         3, 4, 1, 128),
+  ('MSI','MAG-Z690-TOMAHAWK',   4, 4, 1, 128);
+
+INSERT INTO Cooler (manufacturer, manufacturer_part_id, tdp_dissipated_w, power_draw_w, type) VALUES
+  ('Noctua','NH-D15', 220, 5, 'air'),
+  ('Corsair','H100i', 250, 6, 'water');
+
+INSERT INTO PSU (manufacturer, manufacturer_part_id, wattage_w_rating, rating, efficiency_level) VALUES
+  ('Corsair','RM850x', 850, 'gold', 80),
+  ('EVGA','750G5',     750, 'gold', 80);
+
+INSERT INTO Storage (manufacturer, manufacturer_part_id, size_gb, type, sequential_read_mb_s, sequential_write_mb_s) VALUES
+  ('Samsung','970-EVO-Plus-1TB', 1000, 'nvme',      3500, 3300),
+  ('Seagate','Barracuda-2TB',    2000, 'harddisk',  220,  200),
+  ('Crucial','MX500-1TB',        1000, 'ssd',        560,  510);
+
+INSERT INTO DesignPart (design_id, manufacturer, manufacturer_part_id, quantity) VALUES
+  (1,'Intel','i7-13700K',1),
+  (1,'NVIDIA','RTX 4070',1),
+  (1,'MSI','MAG-Z690-TOMAHAWK',1),
+  (1,'Corsair','Vengeance-16-3200',2), 
+  (1,'Noctua','NH-D15',1),
+  (1,'Corsair','RM850x',1),
+  (1,'Samsung','970-EVO-Plus-1TB',1);
+
+INSERT INTO DesignPart (design_id, manufacturer, manufacturer_part_id, quantity) VALUES
+  (2,'AMD','Ryzen 5 5600X',1),
+  (2,'AMD','RX 6800',1),
+  (2,'ASUS','ROG-B550-F',1),
+  (2,'G.Skill','Ripjaws-32-3600',1),
+  (2,'Corsair','H100i',1),
+  (2,'EVGA','750G5',1),
+  (2,'Crucial','MX500-1TB',1);
+
+INSERT INTO DesignPart (design_id, manufacturer, manufacturer_part_id, quantity) VALUES
+  (3,'Intel','i7-13700K',1),
+  (3,'NVIDIA','RTX 4070',1),
+  (3,'MSI','MAG-Z690-TOMAHAWK',1),
+  (3,'G.Skill','Ripjaws-32-3600',2),
+  (3,'Samsung','970-EVO-Plus-1TB',1),
+  (3,'Seagate','Barracuda-2TB',2),
+  (3,'Corsair','RM850x',1),
+  (3,'Noctua','NH-D15',1);
+
+INSERT INTO VendorManager (vendor_id, user_id) VALUES
+  (1,1),
+  (2,3),
+  (3,2);
+
+INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) VALUES
+  -- Newegg
+  (1,'Intel','i7-13700K',25,'https://www.newegg.com/p/N82E16819118414',399.99),
+  (1,'NVIDIA','RTX 4070',15,'https://www.newegg.com/p/N82E16814932675',1399.99),
+  (1,'Corsair','RM850x',30,'https://www.newegg.com/p/N82E16817139258',139.99),
+  (1,'Samsung','970-EVO-Plus-1TB',40,'https://www.newegg.com/p/N82E16820147742',149.99),
+
+  -- Micro Center
+  (2,'AMD','Ryzen 5 5600X',20,'https://www.microcenter.com/product/630283',199.99),
+  (2,'ASUS','ROG-B550-F',18,'https://www.microcenter.com/product/626221',149.99),
+  (2,'AMD','RX 6800',10,'https://www.microcenter.com/product/629019',469.99),
+  (2,'Crucial','MX500-1TB',35,'https://www.microcenter.com/product/492927',74.99),
+
+  -- Amazon
+  (3,'Noctua','NH-D15',50,'https://www.amazon.com/dp/B00L7UZMAK',129.95),
+  (3,'Seagate','Barracuda-2TB',60,'https://www.amazon.com/dp/B07H2RR55Q',54.99),
+  (3,'G.Skill','Ripjaws-32-3600',25,'https://www.amazon.com/dp/B08B45V7P1',68.99),
+  (3,'EVGA','750G5',22,'https://www.amazon.com/dp/B07WFNQ5YT',119.99);
