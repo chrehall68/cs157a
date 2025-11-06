@@ -41,5 +41,38 @@ WHERE dp.quantity - sub.cheaper_inventory <= sub.inventory
 AND dp.quantity - sub.cheaper_inventory > 0
 AND dp.design_id = ?;
 
+-- UPDATE: Decrease inventory for a vendor's part
+-- Example: Micro Center (id: 2) sells an AMD RX 6800
+UPDATE Sells
+SET inventory = inventory - 1
+WHERE vendor_id = 2
+  AND manufacturer = 'AMD'
+  AND manufacturer_part_id = 'RX 6800'
+  AND inventory > 0;
+
+-- Verify, show trigger effect (InventoryHistory)
+SELECT vendor_id, manufacturer, manufacturer_part_id, inventory
+FROM Sells
+WHERE vendor_id = 2 AND manufacturer = 'AMD' AND manufacturer_part_id = 'RX 6800';
+
+SELECT id, vendor_id, manufacturer, manufacturer_part_id, old_inventory, new_inventory, changed_at
+FROM InventoryHistory
+ORDER BY id DESC
+LIMIT 5;
+
+
+-- 3-TABLE JOIN: DesignPart -> Sells -> Vendor (prices per design)
+-- Pick the design you want to show (1, 2, or 3 from seed data)
+SELECT dp.design_id,
+       dp.manufacturer, dp.manufacturer_part_id,
+       v.name AS vendor, s.price, s.inventory
+FROM DesignPart dp
+JOIN Sells  s ON s.manufacturer = dp.manufacturer
+             AND s.manufacturer_part_id = dp.manufacturer_part_id
+JOIN Vendor v ON v.vendor_id = s.vendor_id
+WHERE dp.design_id = 1
+ORDER BY vendor, dp.manufacturer, dp.manufacturer_part_id;
+
+
 -- idea for transactions later:
 -- "vendor wants to create a new part and sell x of them"
