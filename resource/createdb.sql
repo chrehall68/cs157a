@@ -176,16 +176,16 @@ CREATE TABLE VendorManager(
 
 -- Triggers
 -- trigger to set the creation date when something becomes "built"
-SET DELIMITER //
+delimiter //
 CREATE TRIGGER creation_date_trigger
-AFTER UPDATE ON Design
-FOR EVERY ROW
+BEFORE UPDATE ON Design
+FOR EACH ROW
 BEGIN
     IF NEW.status = 'built' AND OLD.status != 'built' THEN
-        SET NEW.creation_date = DATE();
+        SET NEW.creation_date = CURRENT_DATE();
     END IF;
 END //
-SET DELIMITER ;
+delimiter ;
 
 -- Filler Data
 INSERT INTO User (display_name, password, is_admin) VALUES
@@ -268,14 +268,14 @@ INSERT INTO PSU (manufacturer, manufacturer_part_id, wattage_w_rating, rating, e
 
 INSERT INTO Storage (manufacturer, manufacturer_part_id, size_gb, type, sequential_read_mb_s, sequential_write_mb_s) VALUES
   ('Samsung','970-EVO-Plus-1TB', 1000, 'nvme',      3500, 3300),
-  ('Seagate','Barracuda-2TB',    2000, 'harddisk',  220,  200),
+  ('Seagate','Barracuda-2TB',    2000, 'hard disk',  220,  200),
   ('Crucial','MX500-1TB',        1000, 'ssd',        560,  510);
 
 INSERT INTO DesignPart (design_id, manufacturer, manufacturer_part_id, quantity) VALUES
   (1,'Intel','i7-13700K',1),
   (1,'NVIDIA','RTX 4070',1),
   (1,'MSI','MAG-Z690-TOMAHAWK',1),
-  (1,'Corsair','Vengeance-16-3200',2), 
+  (1,'Corsair','Vengeance-16-3200',2),
   (1,'Noctua','NH-D15',1),
   (1,'Corsair','RM850x',1),
   (1,'Samsung','970-EVO-Plus-1TB',1);
@@ -322,3 +322,48 @@ INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, pro
   (3,'Seagate','Barracuda-2TB',60,'https://www.amazon.com/dp/B07H2RR55Q',54.99),
   (3,'G.Skill','Ripjaws-32-3600',25,'https://www.amazon.com/dp/B08B45V7P1',68.99),
   (3,'EVGA','750G5',22,'https://www.amazon.com/dp/B07WFNQ5YT',119.99);
+
+-- extra inserts to show off the other queries
+-- new designs
+INSERT INTO Design (user_id, nickname, description, visibility, status, creation_date) VALUES
+  (4,'Diana Silent SFF','Whisper-quiet mini-ITX build','public','planning',NULL),
+  (1,'Alice NAS Box','Home NAS with multiple drives','private','assembling',NULL);
+
+-- Tags for the new designs
+-- Silent SFF: silent
+INSERT INTO DesignTag (design_id, tag_id) VALUES
+  (4,4);
+-- NAS Box: workstation (ish) + silent to keep it quiet
+INSERT INTO DesignTag (design_id, tag_id) VALUES
+  (5,3),(5,4);
+
+-- Parts for Design 4 (Diana Silent SFF)
+INSERT INTO DesignPart (design_id, manufacturer, manufacturer_part_id, quantity) VALUES
+  (4,'AMD','Ryzen 5 5600X',1),
+  (4,'ASUS','ROG-B550-F',1),
+  (4,'G.Skill','Ripjaws-32-3600',2),
+  (4,'Noctua','NH-D15',1),
+  (4,'EVGA','750G5',1),
+  (4,'Crucial','MX500-1TB',1);
+
+-- Parts for Design 5 (Alice NAS Box)
+INSERT INTO DesignPart (design_id, manufacturer, manufacturer_part_id, quantity) VALUES
+  (5,'Intel','i7-13700K',1),
+  (5,'MSI','MAG-Z690-TOMAHAWK',1),
+  (5,'G.Skill','Ripjaws-32-3600',1),
+  (5,'Noctua','NH-D15',1),
+  (5,'Corsair','RM850x',1),
+  (5,'Samsung','970-EVO-Plus-1TB',1),
+  (5,'Seagate','Barracuda-2TB',4);    -- four drives
+
+-- vendors selling the same part at different prices
+INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) VALUES
+  (2,'Samsung','970-EVO-Plus-1TB',28,'https://www.microcenter.com/product/508168',139.99),
+  (3,'Samsung','970-EVO-Plus-1TB',55,'https://www.amazon.com/dp/B07MFZY2F2',129.99),
+  (4,'Samsung','970-EVO-Plus-1TB',20,'https://www.bestbuy.com/site/some-sku-970-evo-plus-1tb',134.99);
+INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) VALUES
+  (1,'G.Skill','Ripjaws-32-3600',18,'https://www.newegg.com/p/N82E16820374024',72.99),
+  (2,'G.Skill','Ripjaws-32-3600',22,'https://www.microcenter.com/product/621003',65.99);
+INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) VALUES
+  (3,'Corsair','RM850x',27,'https://www.amazon.com/dp/B079H5WNXN',129.99),
+  (4,'Corsair','RM850x',16,'https://www.bestbuy.com/site/some-sku-rm850x',119.99);
