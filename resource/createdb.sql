@@ -18,7 +18,6 @@ CREATE TABLE Design(
     visibility VARCHAR(10) NOT NULL DEFAULT 'private' CHECK (visibility IN ('private','public')),
     status VARCHAR(10) NOT NULL DEFAULT 'planning' CHECK (status IN ('planning', 'assembling', 'built')),
     -- nullable; should get set when a design's status becomes built
-    -- TODO - maybe this is a good place for a trigger later?
     creation_date DATE,
     FOREIGN KEY (user_id) REFERENCES User(user_id)
     ON UPDATE CASCADE ON DELETE CASCADE
@@ -174,6 +173,19 @@ CREATE TABLE VendorManager(
     FOREIGN KEY (user_id) REFERENCES User(user_id)
     ON UPDATE CASCADE ON DELETE CASCADE
 );
+
+-- Triggers
+-- trigger to set the creation date when something becomes "built"
+SET DELIMITER //
+CREATE TRIGGER creation_date_trigger
+AFTER UPDATE ON Design
+FOR EVERY ROW
+BEGIN
+    IF NEW.status = 'built' AND OLD.status != 'built' THEN
+        SET NEW.creation_date = DATE();
+    END IF;
+END //
+SET DELIMITER ;
 
 -- Filler Data
 INSERT INTO User (display_name, password, is_admin) VALUES
