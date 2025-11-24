@@ -10,11 +10,10 @@ public class App {
         try {
             // quick health check (read-only)
             SellsDao dao = new SellsDao();
-            List<Sell> vendor1 = dao.listByVendor(1); // assumes vendor_id=1 exists from seed data
+            List<Sell> vendor1 = dao.listByVendor(1); 
             System.out.println("Sells rows for vendor 1: " + vendor1.size());
             System.out.println("OK");
         } catch (Exception e) {
-            // don’t crash CI/teammates’ runs; just show the issue
             System.out.println("App smoke-test failed:");
             e.printStackTrace();
         }
