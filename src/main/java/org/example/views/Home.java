@@ -17,7 +17,8 @@ public class Home extends View {
         ActionListBox actionListBox = new ActionListBox(new TerminalSize(40, 10));
         actionListBox.addItem("View/Edit Your Designs",
                 () -> window.setComponent(new UserDesigns(window, textGUI, 1).getComponent()));
-        actionListBox.addItem("Browse Public Designs", () -> MessageDialog.showMessageDialog(textGUI, "TODO", "yes"));
+        actionListBox.addItem("Browse Public Designs",
+                () -> window.setComponent(new PublicDesigns(window, textGUI, 0).getComponent()));
         actionListBox.addItem("Look For Parts", () -> MessageDialog.showMessageDialog(textGUI, "parts", "yes"));
         actionListBox.addItem("Socials", () -> MessageDialog.showMessageDialog(textGUI, "TODO", "yes"));
         actionListBox.addItem("Quit", () -> System.exit(0));

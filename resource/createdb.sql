@@ -187,6 +187,14 @@ BEGIN
 END //
 delimiter ;
 
+-- View for anonymized public designs
+CREATE VIEW AnonymizedDesign AS (
+  SELECT d.design_id, d.nickname,
+    d.description, d.status, d.creation_date
+  FROM Design d
+  WHERE d.visibility = 'public'
+);
+
 -- Filler Data
 INSERT INTO User (display_name, password, is_admin) VALUES
   ('Alice',   'hash_alice_1', TRUE),
