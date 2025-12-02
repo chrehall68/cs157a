@@ -1,0 +1,158 @@
+package org.example.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.example.Db;
+import org.example.model.Design;
+import org.example.model.parts.CPU;
+import org.example.model.parts.Cooler;
+import org.example.model.parts.GPU;
+import org.example.model.parts.Motherboard;
+import org.example.model.parts.PSU;
+import org.example.model.parts.PartId;
+import org.example.model.parts.PartInfo;
+import org.example.model.parts.Parts;
+import org.example.model.parts.RAM;
+import org.example.model.parts.Storage;
+
+public class DesignDao {
+    public List<Design> getUserDesigns(int userId) throws Exception {
+        try {
+            Connection c = Db.get();
+            PreparedStatement s = c.prepareStatement("SELECT * FROM Design WHERE user_id=?");
+            s.setInt(1, userId);
+            ResultSet rs = s.executeQuery();
+            List<Design> results = new ArrayList<>();
+            while (rs.next()) {
+                Design design = new Design(
+                        rs.getInt(1),
+                        rs.getInt(2),
+                        rs.getString(3),
+                        rs.getString(4),
+                        rs.getString(5),
+                        rs.getString(6),
+                        rs.getDate(7));
+                results.add(design);
+            }
+            rs.close();
+            s.close();
+            c.close();
+            return results;
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
+    public Parts getParts(int designId) throws Exception {
+        try {
+            Connection c = Db.get();
+            // first, select CPUs
+            PreparedStatement s = c.prepareStatement(
+                    "SELECT c.*, p.quantity FROM CPU c INNER JOIN DesignPart p ON c.manufacturer = p.manufacturer AND c.manufacturer_part_id = p.manufacturer_part_id WHERE p.design_id = ?");
+            s.setInt(1, designId);
+            List<PartInfo<CPU>> cpus = new ArrayList<>();
+            ResultSet rs = s.executeQuery();
+            while (rs.next()) {
+                CPU cpu = new CPU(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3),
+                        rs.getInt(4), rs.getInt(5));
+                cpus.add(new PartInfo<CPU>(cpu, rs.getInt(6)));
+            }
+            rs.close();
+            s.close();
+
+            // next, select GPUs
+            s = c.prepareStatement(
+                    "SELECT g.*, p.quantity FROM GPU g INNER JOIN DesignPart p ON g.manufacturer = p.manufacturer AND g.manufacturer_part_id = p.manufacturer_part_id WHERE p.design_id = ?");
+            s.setInt(1, designId);
+            List<PartInfo<GPU>> gpus = new ArrayList<>();
+            rs = s.executeQuery();
+            while (rs.next()) {
+                GPU gpu = new GPU(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3),
+                        rs.getInt(4), rs.getInt(5), rs.getInt(6));
+                gpus.add(new PartInfo<GPU>(gpu, rs.getInt(7)));
+            }
+            rs.close();
+            s.close();
+
+            // RAM
+            s = c.prepareStatement(
+                    "SELECT r.*, p.quantity FROM RAM r INNER JOIN DesignPart p ON r.manufacturer = p.manufacturer AND r.manufacturer_part_id = p.manufacturer_part_id WHERE p.design_id = ?");
+            s.setInt(1, designId);
+            List<PartInfo<RAM>> rams = new ArrayList<>();
+            rs = s.executeQuery();
+            while (rs.next()) {
+                RAM ram = new RAM(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3),
+                        rs.getInt(4), rs.getInt(5));
+                rams.add(new PartInfo<RAM>(ram, rs.getInt(6)));
+            }
+            rs.close();
+            s.close();
+
+            // Motherboard
+            s = c.prepareStatement(
+                    "SELECT m.*, p.quantity FROM Motherboard m INNER JOIN DesignPart p ON m.manufacturer = p.manufacturer AND m.manufacturer_part_id = p.manufacturer_part_id WHERE p.design_id = ?");
+            s.setInt(1, designId);
+            List<PartInfo<Motherboard>> motherboards = new ArrayList<>();
+            rs = s.executeQuery();
+            while (rs.next()) {
+                Motherboard motherboard = new Motherboard(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3),
+                        rs.getInt(4), rs.getInt(5), rs.getInt(6));
+                motherboards.add(new PartInfo<Motherboard>(motherboard, rs.getInt(7)));
+            }
+            rs.close();
+            s.close();
+
+            // Cooler
+            s = c.prepareStatement(
+                    "SELECT c.*, p.quantity FROM Cooler c INNER JOIN DesignPart p ON c.manufacturer = p.manufacturer AND c.manufacturer_part_id = p.manufacturer_part_id WHERE p.design_id = ?");
+            s.setInt(1, designId);
+            List<PartInfo<Cooler>> coolers = new ArrayList<>();
+            rs = s.executeQuery();
+            while (rs.next()) {
+                Cooler cooler = new Cooler(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3),
+                        rs.getInt(4), rs.getString(5));
+                coolers.add(new PartInfo<Cooler>(cooler, rs.getInt(6)));
+            }
+            rs.close();
+            s.close();
+
+            // PSU
+            s = c.prepareStatement(
+                    "SELECT psu.*, p.quantity FROM PSU psu INNER JOIN DesignPart p ON psu.manufacturer = p.manufacturer AND psu.manufacturer_part_id = p.manufacturer_part_id WHERE p.design_id = ?");
+            s.setInt(1, designId);
+            List<PartInfo<PSU>> psus = new ArrayList<>();
+            rs = s.executeQuery();
+            while (rs.next()) {
+                PSU psu = new PSU(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3),
+                        rs.getString(4), rs.getInt(5));
+                psus.add(new PartInfo<PSU>(psu, rs.getInt(6)));
+            }
+            rs.close();
+            s.close();
+
+            // Storage
+            s = c.prepareStatement(
+                    "SELECT s.*, p.quantity FROM Storage s INNER JOIN DesignPart p ON s.manufacturer = p.manufacturer AND s.manufacturer_part_id = p.manufacturer_part_id WHERE p.design_id = ?");
+            s.setInt(1, designId);
+            List<PartInfo<Storage>> storages = new ArrayList<>();
+            rs = s.executeQuery();
+            while (rs.next()) {
+                Storage storage = new Storage(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3),
+                        rs.getString(4), rs.getInt(5), rs.getInt(6));
+                storages.add(new PartInfo<Storage>(storage, rs.getInt(7)));
+            }
+            rs.close();
+            s.close();
+
+            // cleanup
+            c.close();
+            return new Parts(cpus, gpus, rams, motherboards, coolers, psus, storages);
+        } catch (Exception exception) {
+            throw exception;
+        }
+    }
+}

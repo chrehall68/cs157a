@@ -1,6 +1,5 @@
 package org.example;
 // UI stuff
-import com.googlecode.lanterna.TerminalSize;
 import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.gui2.*;
 import com.googlecode.lanterna.screen.Screen;
@@ -8,10 +7,6 @@ import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import com.googlecode.lanterna.terminal.Terminal;
 
-import org.example.dao.UserDao;
-import org.example.dao.SellsDao;
-import org.example.model.Sell;
-import org.example.views.LoginBox;
 import org.example.views.LoginMenu;
 
 import java.util.List;
