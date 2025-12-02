@@ -16,11 +16,8 @@ public class UserDao {
             ps.setBoolean(3, isAdmin);
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (rs.next()) 
-                return rs.getLong(1);
+                if (rs.next()) return rs.getLong(1);
             }
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
         }
         throw new SQLException("Failed to create user (no generated key).");
     }

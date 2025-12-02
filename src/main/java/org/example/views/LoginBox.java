@@ -3,11 +3,16 @@ package org.example.views;
 import com.googlecode.lanterna.TerminalSize;
 import com.googlecode.lanterna.gui2.*;
 
-public class LoginBox implements View {
+import java.util.function.BiConsumer;
+
+public class LoginBox extends View {
     private TextBox userBox;
     private TextBox passwordBox;
+    private BiConsumer<String, String> action;
 
-    public LoginBox(){
+    public LoginBox(Window window, WindowBasedTextGUI textGUI, BiConsumer<String, String> action){
+        super(window, textGUI);
+        this.action = action;
         userBox = new TextBox();
         userBox.setPreferredSize(new TerminalSize(30, 1));
 
@@ -15,19 +20,13 @@ public class LoginBox implements View {
         passwordBox.setPreferredSize(new TerminalSize(30, 1));
     }
 
-    public final TextBox getUserBox() {
-        return userBox;
-    }
-    public final TextBox getPasswordBox() {
-        return passwordBox;
-    }
-
     @Override
-    public Component getComponent(Window window) {
+    public Component getComponent() {
         Panel result = new Panel();
         result.setLayoutManager(new LinearLayout(Direction.VERTICAL));
         // username: xxx
         // password: xxx
+        // cancel submit
 
         // make username panel
         Panel usernamePanel = new Panel();
@@ -42,6 +41,12 @@ public class LoginBox implements View {
         passwordPanel.addComponent(new Label("Password:"));
         passwordPanel.addComponent(passwordBox);
         result.addComponent(passwordPanel);
+
+        Panel buttons = new Panel();
+        buttons.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
+        buttons.addComponent(new Button("Cancel", ()->window.setComponent(new LoginMenu(window, textGUI).getComponent())));
+        buttons.addComponent(new Button("Submit", ()->this.action.accept(userBox.getText(), passwordBox.getText())));
+        result.addComponent(buttons);
 
         return result;
     }

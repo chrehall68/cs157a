@@ -45,11 +45,11 @@ public class App {
 
         // Create window to hold the panel
         BasicWindow window = new BasicWindow();
-        window.setComponent(new LoginMenu().getComponent(window));
         window.setHints(List.of(Window.Hint.CENTERED));
 
         // Create gui and start gui
         MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(), new EmptySpace(TextColor.ANSI.BLUE));
+        window.setComponent(new LoginMenu(window, gui).getComponent());
         gui.addWindowAndWait(window);
     }
 }
