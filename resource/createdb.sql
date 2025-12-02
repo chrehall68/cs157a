@@ -187,6 +187,14 @@ BEGIN
 END //
 delimiter ;
 
+-- View for anonymized public designs
+CREATE VIEW AnonymizedDesign AS (
+  SELECT d.design_id, d.nickname,
+    d.description, d.status, d.creation_date
+  FROM Design d
+  WHERE d.visibility = 'public'
+);
+
 -- Filler Data
 INSERT INTO User (display_name, password, is_admin) VALUES
   ('Alice',   'hash_alice_1', TRUE),
@@ -310,18 +318,31 @@ INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, pro
   (1,'NVIDIA','RTX 4070',15,'https://www.newegg.com/p/N82E16814932675',1399.99),
   (1,'Corsair','RM850x',30,'https://www.newegg.com/p/N82E16817139258',139.99),
   (1,'Samsung','970-EVO-Plus-1TB',40,'https://www.newegg.com/p/N82E16820147742',149.99),
+  (1,'Corsair','Vengeance-16-3200',1,'https://www.newegg.com/p/N82E16820236687',54.99),
+  (1,'G.Skill','Ripjaws-32-3600',18,'https://www.newegg.com/p/N82E16820374024',72.99),
 
   -- Micro Center
+  (2,'Corsair','Vengeance-16-3200',45,'https://www.newegg.com/p/N82E16820236687',99.99),
   (2,'AMD','Ryzen 5 5600X',20,'https://www.microcenter.com/product/630283',199.99),
   (2,'ASUS','ROG-B550-F',18,'https://www.microcenter.com/product/626221',149.99),
   (2,'AMD','RX 6800',10,'https://www.microcenter.com/product/629019',469.99),
   (2,'Crucial','MX500-1TB',35,'https://www.microcenter.com/product/492927',74.99),
+  (2,'Samsung','970-EVO-Plus-1TB',28,'https://www.microcenter.com/product/508168',139.99),
+  (2,'G.Skill','Ripjaws-32-3600',22,'https://www.microcenter.com/product/621003',65.99),
 
   -- Amazon
   (3,'Noctua','NH-D15',50,'https://www.amazon.com/dp/B00L7UZMAK',129.95),
   (3,'Seagate','Barracuda-2TB',60,'https://www.amazon.com/dp/B07H2RR55Q',54.99),
   (3,'G.Skill','Ripjaws-32-3600',25,'https://www.amazon.com/dp/B08B45V7P1',68.99),
-  (3,'EVGA','750G5',22,'https://www.amazon.com/dp/B07WFNQ5YT',119.99);
+  (3,'EVGA','750G5',22,'https://www.amazon.com/dp/B07WFNQ5YT',119.99),
+  (3,'Corsair','H100i',33,'https://www.amazon.com/dp/B07YLMKB75',119.99),
+  (3,'Samsung','970-EVO-Plus-1TB',55,'https://www.amazon.com/dp/B07MFZY2F2',129.99),
+  (3,'Corsair','RM850x',27,'https://www.amazon.com/dp/B079H5WNXN',129.99),
+
+  -- best buy
+  (4,'MSI','MAG-Z690-TOMAHAWK',12,'https://www.bestbuy.com/site/sku-z690-tomahawk',249.99),
+  (4,'Samsung','970-EVO-Plus-1TB',20,'https://www.bestbuy.com/site/some-sku-970-evo-plus-1tb',134.99),
+  (4,'Corsair','RM850x',16,'https://www.bestbuy.com/site/some-sku-rm850x',119.99);
 
 -- extra inserts to show off the other queries
 -- new designs
@@ -356,14 +377,3 @@ INSERT INTO DesignPart (design_id, manufacturer, manufacturer_part_id, quantity)
   (5,'Samsung','970-EVO-Plus-1TB',1),
   (5,'Seagate','Barracuda-2TB',4);    -- four drives
 
--- vendors selling the same part at different prices
-INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) VALUES
-  (2,'Samsung','970-EVO-Plus-1TB',28,'https://www.microcenter.com/product/508168',139.99),
-  (3,'Samsung','970-EVO-Plus-1TB',55,'https://www.amazon.com/dp/B07MFZY2F2',129.99),
-  (4,'Samsung','970-EVO-Plus-1TB',20,'https://www.bestbuy.com/site/some-sku-970-evo-plus-1tb',134.99);
-INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) VALUES
-  (1,'G.Skill','Ripjaws-32-3600',18,'https://www.newegg.com/p/N82E16820374024',72.99),
-  (2,'G.Skill','Ripjaws-32-3600',22,'https://www.microcenter.com/product/621003',65.99);
-INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) VALUES
-  (3,'Corsair','RM850x',27,'https://www.amazon.com/dp/B079H5WNXN',129.99),
-  (4,'Corsair','RM850x',16,'https://www.bestbuy.com/site/some-sku-rm850x',119.99);
