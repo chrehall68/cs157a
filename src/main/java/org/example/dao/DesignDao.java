@@ -23,11 +23,11 @@ import org.example.model.parts.RAM;
 import org.example.model.parts.Storage;
 
 public class DesignDao {
-    public List<Design> getUserDesigns(int userId) throws Exception {
+    public List<Design> getUserDesigns(long userId) throws Exception {
         try {
             Connection c = Db.get();
             PreparedStatement s = c.prepareStatement("SELECT * FROM Design WHERE user_id=?");
-            s.setInt(1, userId);
+            s.setLong(1, userId);
             ResultSet rs = s.executeQuery();
             List<Design> results = new ArrayList<>();
             while (rs.next()) {
@@ -84,6 +84,21 @@ public class DesignDao {
             } else {
                 return null;
             }
+        }
+    }
+
+    public boolean createDesign(long userId, String nickname, String description, String visibility, String status,
+            Date creationDate) throws Exception {
+        try (Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement(
+                        "INSERT INTO Design(user_id, nickname, description, visibility, status, creation_date) VALUES (?, ?, ?, ?, ?, ?)")) {
+            s.setLong(1, userId);
+            s.setString(2, nickname);
+            s.setString(3, description);
+            s.setString(4, visibility);
+            s.setString(5, status);
+            s.setDate(6, creationDate);
+            return s.executeUpdate() > 0;
         }
     }
 

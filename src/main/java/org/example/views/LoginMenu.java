@@ -1,19 +1,27 @@
 package org.example.views;
 
-import com.googlecode.lanterna.TerminalSize;
-import com.googlecode.lanterna.gui2.*;
-import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
-import org.example.dao.UserDao;
-
 import java.util.function.BiConsumer;
 
+import org.example.dao.UserDao;
+
+import com.googlecode.lanterna.TerminalSize;
+import com.googlecode.lanterna.gui2.Button;
+import com.googlecode.lanterna.gui2.Component;
+import com.googlecode.lanterna.gui2.Direction;
+import com.googlecode.lanterna.gui2.Label;
+import com.googlecode.lanterna.gui2.LinearLayout;
+import com.googlecode.lanterna.gui2.Panel;
+import com.googlecode.lanterna.gui2.TextBox;
+import com.googlecode.lanterna.gui2.Window;
+import com.googlecode.lanterna.gui2.WindowBasedTextGUI;
+import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
 
 class LoginBox extends View {
     private TextBox userBox;
     private TextBox passwordBox;
     private BiConsumer<String, String> action;
 
-    public LoginBox(Window window, WindowBasedTextGUI textGUI, BiConsumer<String, String> action){
+    public LoginBox(Window window, WindowBasedTextGUI textGUI, BiConsumer<String, String> action) {
         super(window, textGUI);
         this.action = action;
         userBox = new TextBox();
@@ -47,8 +55,9 @@ class LoginBox extends View {
 
         Panel buttons = new Panel();
         buttons.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
-        buttons.addComponent(new Button("Cancel", ()->window.setComponent(new LoginMenu(window, textGUI).getComponent())));
-        buttons.addComponent(new Button("Submit", ()->this.action.accept(userBox.getText(), passwordBox.getText())));
+        buttons.addComponent(
+                new Button("Cancel", () -> window.setComponent(new LoginMenu(window, textGUI).getComponent())));
+        buttons.addComponent(new Button("Submit", () -> this.action.accept(userBox.getText(), passwordBox.getText())));
         result.addComponent(buttons);
 
         return result;
@@ -56,47 +65,45 @@ class LoginBox extends View {
 }
 
 public class LoginMenu extends View {
-    public LoginMenu(Window window, WindowBasedTextGUI textGUI){
+    public LoginMenu(Window window, WindowBasedTextGUI textGUI) {
         super(window, textGUI);
     }
+
     public Component getComponent() {
         Panel panel = new Panel();
 
-        panel.addComponent(new Button("Login", ()->
-            window.setComponent(new LoginBox(window, textGUI, this::loginHandler).getComponent())
-        ));
-        panel.addComponent(new Button("Create User", ()->
-            window.setComponent(new LoginBox(window, textGUI, this::createUserHandler).getComponent())
-        ));
-        panel.addComponent(new Button("Quit", ()->
-            System.exit(0)
-        ));
+        panel.addComponent(new Button("Login",
+                () -> window.setComponent(new LoginBox(window, textGUI, this::loginHandler).getComponent())));
+        panel.addComponent(new Button("Create User",
+                () -> window.setComponent(new LoginBox(window, textGUI, this::createUserHandler).getComponent())));
+        panel.addComponent(new Button("Quit", () -> System.exit(0)));
 
         return panel;
     }
 
-    private void loginHandler(String username, String password){
-        try{
-            boolean result = new UserDao().login(username, password);
-            if (result){
+    private void loginHandler(String username, String password) {
+        try {
+            long userId = new UserDao().login(username, password);
+            if (userId != -1) {
                 // redirect to main page
-                window.setComponent(new Home(window, textGUI).getComponent());
+                window.setComponent(new Home(window, textGUI, userId).getComponent());
             } else {
-                MessageDialog.showMessageDialog(textGUI, "Invalid Credentials", "Username/password combination not found. Please try again.");
+                MessageDialog.showMessageDialog(textGUI, "Invalid Credentials",
+                        "Username/password combination not found. Please try again.");
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
         }
     }
 
-    private void createUserHandler(String username, String password){
-        try{
-            new UserDao().createUser(username, password, false);
+    private void createUserHandler(String username, String password) {
+        try {
+            long userId = new UserDao().createUser(username, password, false);
             // redirect to main page
             // TODO - what if the user is a vendor?
             // they should have an extra option
-            window.setComponent(new Home(window, textGUI).getComponent());
-        } catch (Exception e){
+            window.setComponent(new Home(window, textGUI, userId).getComponent());
+        } catch (Exception e) {
             MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
         }
     }

@@ -22,11 +22,13 @@ import com.googlecode.lanterna.gui2.WindowBasedTextGUI;
 import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
 
 public class PartView extends View {
-    int partTypeIdx;
+    private int partTypeIdx;
+    private View parent;
 
-    public PartView(Window window, WindowBasedTextGUI textGUI, int partTypeIdx) {
+    public PartView(Window window, WindowBasedTextGUI textGUI, int partTypeIdx, View parent) {
         super(window, textGUI);
         this.partTypeIdx = partTypeIdx;
+        this.parent = parent;
     }
 
     @Override
@@ -49,12 +51,12 @@ public class PartView extends View {
         comboBox.addItem("Cooler");
         comboBox.setSelectedIndex(partTypeIdx);
         comboBox.addListener((selected, previous, changedByUserInteraction) -> {
-            window.setComponent(new PartView(window, textGUI, selected).getComponent());
+            window.setComponent(new PartView(window, textGUI, selected, parent).getComponent());
         });
         buttons.addComponent(comboBox);
         buttons.addComponent(new EmptySpace());
 
-        buttons.addComponent(new Button("Back", () -> window.setComponent(new Home(window, textGUI).getComponent())));
+        buttons.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
         result.addComponent(buttons);
 
         // displayed parts

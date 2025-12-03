@@ -14,9 +14,9 @@ import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
 
 // displays a list of the user's designs
 public class UserDesigns extends View {
-    private final int userId;
+    private final long userId;
 
-    public UserDesigns(Window window, WindowBasedTextGUI textGUI, int userId) {
+    public UserDesigns(Window window, WindowBasedTextGUI textGUI, long userId) {
         super(window, textGUI);
         this.userId = userId;
     }
@@ -37,13 +37,13 @@ public class UserDesigns extends View {
                 }));
             }
             result.addComponent(
-                    new Button("Back", () -> window.setComponent(new Home(window, textGUI).getComponent())));
+                    new Button("Back", () -> window.setComponent(new Home(window, textGUI, userId).getComponent())));
 
             return result;
         } catch (Exception e) {
             MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
             // and redirect back
-            window.setComponent(new Home(window, textGUI).getComponent());
+            window.setComponent(new Home(window, textGUI, userId).getComponent());
         }
         return null;
     }

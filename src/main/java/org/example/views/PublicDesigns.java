@@ -18,8 +18,11 @@ import com.googlecode.lanterna.gui2.WindowBasedTextGUI;
 import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
 
 public class PublicDesigns extends View {
-    public PublicDesigns(Window window, WindowBasedTextGUI textGUI) {
+    private View parent;
+
+    public PublicDesigns(Window window, WindowBasedTextGUI textGUI, View parent) {
         super(window, textGUI);
+        this.parent = parent;
     }
 
     @Override
@@ -37,7 +40,7 @@ public class PublicDesigns extends View {
         } catch (Exception e) {
             MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
             // and redirect back
-            window.setComponent(new Home(window, textGUI).getComponent());
+            window.setComponent(parent.getComponent());
             return new Panel();
         }
 
@@ -48,7 +51,7 @@ public class PublicDesigns extends View {
         }
         result.addComponent(actionListBox);
 
-        result.addComponent(new Button("Back", () -> window.setComponent(new Home(window, textGUI).getComponent())));
+        result.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
 
         return result;
     }
