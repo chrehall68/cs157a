@@ -21,10 +21,12 @@ import com.googlecode.lanterna.gui2.menu.MenuItem;
 public class TagView extends View {
     private int designId;
     private View parent;
+    private boolean readonly;
 
-    public TagView(Window window, WindowBasedTextGUI textGUI, int designId, View parent) {
+    public TagView(Window window, WindowBasedTextGUI textGUI, int designId, boolean readonly, View parent) {
         super(window, textGUI);
         this.designId = designId;
+        this.readonly = readonly;
         this.parent = parent;
     }
 
@@ -38,11 +40,14 @@ public class TagView extends View {
         leftSide.setLayoutManager(new LinearLayout(Direction.VERTICAL));
         result.addComponent(leftSide);
         leftSide.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
-        Menu addTagMenu = new Menu("Add Tag");
-        addTagMenu.add(new MenuItem("Existing Tag", () -> MessageDialog.showMessageDialog(textGUI, "Existing", "yes")));
-        addTagMenu.add(new MenuItem("New Tag", () -> MessageDialog.showMessageDialog(textGUI, "New", "yes")));
-        leftSide.addComponent(addTagMenu);
 
+        if (!readonly) {
+            Menu addTagMenu = new Menu("Add Tag");
+            addTagMenu.add(
+                    new MenuItem("Existing Tag", () -> MessageDialog.showMessageDialog(textGUI, "Existing", "yes")));
+            addTagMenu.add(new MenuItem("New Tag", () -> MessageDialog.showMessageDialog(textGUI, "New", "yes")));
+            leftSide.addComponent(addTagMenu);
+        }
         Panel rightSide = new Panel();
         rightSide.setLayoutManager(new LinearLayout(Direction.VERTICAL));
         result.addComponent(rightSide);
