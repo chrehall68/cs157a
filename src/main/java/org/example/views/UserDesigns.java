@@ -29,7 +29,7 @@ public class UserDesigns extends View {
                 result.addComponent(new Button(design.nickname(), () -> {
                     try {
                         window.setComponent(
-                                new PartView(window, textGUI, new DesignDao().getParts(design.designId()), result)
+                                new DesignView(window, textGUI, design.designId(), this)
                                         .getComponent());
                     } catch (Exception e) {
                         MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());

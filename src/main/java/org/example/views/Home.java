@@ -18,8 +18,10 @@ public class Home extends View {
         actionListBox.addItem("View/Edit Your Designs",
                 () -> window.setComponent(new UserDesigns(window, textGUI, 1).getComponent()));
         actionListBox.addItem("Browse Public Designs",
-                () -> window.setComponent(new PublicDesigns(window, textGUI, 0).getComponent()));
-        actionListBox.addItem("Look For Parts", () -> MessageDialog.showMessageDialog(textGUI, "parts", "yes"));
+                () -> window.setComponent(new PublicDesigns(window, textGUI).getComponent()));
+        actionListBox.addItem("Browse Parts",
+                () -> window.setComponent(new PartView(window, textGUI, 0).getComponent()));
+        // TODO - display specs
         actionListBox.addItem("Socials", () -> MessageDialog.showMessageDialog(textGUI, "TODO", "yes"));
         actionListBox.addItem("Quit", () -> System.exit(0));
         return actionListBox;

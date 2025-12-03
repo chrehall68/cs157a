@@ -34,7 +34,7 @@ CREATE TABLE Vendor(
 );
 CREATE TABLE Tag(
     tag_id INTEGER UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    tag_text VARCHAR(100) NOT NULL
+    tag_text VARCHAR(100) UNIQUE NOT NULL
 );
 -- weak entities
 CREATE TABLE Social(
