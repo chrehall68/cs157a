@@ -1,6 +1,6 @@
 package org.example.model;
 
-import java.util.Date;
+import java.sql.Date;
 
 public record Design(
         int designId,

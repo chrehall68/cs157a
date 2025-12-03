@@ -8,18 +8,25 @@ import com.googlecode.lanterna.gui2.WindowBasedTextGUI;
 import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
 
 public class Home extends View {
-    public Home(Window window, WindowBasedTextGUI textGUI) {
+    private long userId;
+
+    public Home(Window window, WindowBasedTextGUI textGUI, long userId) {
         super(window, textGUI);
+        this.userId = userId;
     }
 
     @Override
     public Component getComponent() {
         ActionListBox actionListBox = new ActionListBox(new TerminalSize(40, 10));
         actionListBox.addItem("View/Edit Your Designs",
-                () -> window.setComponent(new UserDesigns(window, textGUI, 1).getComponent()));
+                () -> window.setComponent(new UserDesigns(window, textGUI, userId).getComponent()));
         actionListBox.addItem("Browse Public Designs",
-                () -> window.setComponent(new PublicDesigns(window, textGUI, 0).getComponent()));
-        actionListBox.addItem("Look For Parts", () -> MessageDialog.showMessageDialog(textGUI, "parts", "yes"));
+                () -> window.setComponent(new PublicDesigns(window, textGUI, this).getComponent()));
+        actionListBox.addItem("New Design",
+                () -> window.setComponent(new CreateDesign(window, textGUI, userId, this).getComponent()));
+        actionListBox.addItem("Browse Parts",
+                () -> window.setComponent(new PartView(window, textGUI, 0, this).getComponent()));
+        // TODO - display specs
         actionListBox.addItem("Socials", () -> MessageDialog.showMessageDialog(textGUI, "TODO", "yes"));
         actionListBox.addItem("Quit", () -> System.exit(0));
         return actionListBox;
