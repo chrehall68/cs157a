@@ -244,6 +244,27 @@ public class DesignDao {
             }
             return tags;
         }
+    }
+
+    public boolean deleteTag(int designId, int tagId) throws Exception {
+        try (
+                Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement(
+                        "DELETE FROM DesignTag WHERE design_id = ? AND tag_id = ?");) {
+            s.setInt(1, designId);
+            s.setInt(2, tagId);
+            return s.executeUpdate() > 0;
+        }
+    }
+
+    public boolean addTag(int designId, int tagId) throws Exception {
+        try (
+                Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement("INSERT INTO DesignTag VALUES (?, ?)");) {
+            s.setInt(1, designId);
+            s.setInt(2, tagId);
+            return s.executeUpdate() > 0;
+        }
 
     }
 }
