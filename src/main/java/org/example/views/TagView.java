@@ -30,7 +30,6 @@ public class TagView extends View {
 
     @Override
     public Component getComponent() {
-        // TODO - add readonly version
         Panel result = new Panel();
         result.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
 
@@ -59,6 +58,9 @@ public class TagView extends View {
         ActionListBox tagBox = new ActionListBox();
         for (Tag tag : tags) {
             tagBox.addItem(tag.tagText(), () -> {
+                if (readonly) {
+                    return;
+                }
                 try {
                     boolean success = new DesignDao().deleteTag(designId, tag.tagId());
                     if (success) {
@@ -74,7 +76,11 @@ public class TagView extends View {
                 }
             });
         }
-        rightSide.addComponent(new Label("Current Tags (select to remove):"));
+        if (!readonly) {
+            rightSide.addComponent(new Label("Current Tags (select to remove):"));
+        } else {
+            rightSide.addComponent(new Label("Current Tags:"));
+        }
         rightSide.addComponent(tagBox);
 
         return result;

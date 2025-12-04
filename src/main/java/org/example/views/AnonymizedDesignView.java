@@ -63,7 +63,9 @@ public class AnonymizedDesignView extends View {
         actionPanel.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
         actionPanel.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
         actionPanel.addComponent(new Button("Tags",
-                () -> window.setComponent(new TagView(window, textGUI, designId, true, parent).getComponent())));
+                () -> window.setComponent(new TagView(window, textGUI, designId, true, this).getComponent())));
+        actionPanel.addComponent(new Button("Parts",
+                () -> window.setComponent(new DesignPartView(window, textGUI, designId, true, this).getComponent())));
 
         result.addComponent(actionPanel);
 
