@@ -11,18 +11,17 @@ import org.example.model.parts.PartInfo;
 import org.example.model.parts.Parts;
 import org.example.model.parts.RAM;
 import org.example.model.parts.Storage;
+import org.example.views.components.CustomListBox;
+import org.example.views.components.PartPanels;
 
 import com.googlecode.lanterna.gui2.Button;
 import com.googlecode.lanterna.gui2.Component;
 import com.googlecode.lanterna.gui2.Direction;
-import com.googlecode.lanterna.gui2.EmptySpace;
-import com.googlecode.lanterna.gui2.Label;
 import com.googlecode.lanterna.gui2.LinearLayout;
 import com.googlecode.lanterna.gui2.Panel;
 import com.googlecode.lanterna.gui2.Window;
 import com.googlecode.lanterna.gui2.WindowBasedTextGUI;
 import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
-import com.googlecode.lanterna.gui2.table.Table;
 
 // a single design's parts
 class DesignPartView extends View {
@@ -35,9 +34,6 @@ class DesignPartView extends View {
         this.parent = parent;
     }
 
-    // TODO - throws an exception if the window is too small
-    // to fit this
-    // so we should probably account for terminal size
     public Component getComponent() {
         // fetch parts
         Parts parts = null;
@@ -48,115 +44,61 @@ class DesignPartView extends View {
             // and redirect back
             window.setComponent(parent.getComponent());
         }
-
-        // table for each thing
-        // CPUs
-        // ------
-        // manufacturer + manufacturer_part_id, quantity, clock_speed_ghz, power_draw_w,
-        // cores
         Panel result = new Panel();
-        result.setLayoutManager(new LinearLayout(Direction.VERTICAL));
-        result.addComponent(new Label("CPUs"));
-        Table<String> table = new Table<>("Part", "Amt", "Clock Speed (GHz)",
-                "Power (W)", "Cores");
+        result.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
+
+        Panel leftPanel = new Panel();
+        leftPanel.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
+        Panel infoPanel = new Panel();
+        leftPanel.addComponent(infoPanel);
+        result.addComponent(leftPanel);
+
+        CustomListBox actionListBox = new CustomListBox();
         for (PartInfo<CPU> cpu : parts.cpus()) {
-            table.getTableModel().addRow("" + cpu.getPart().partId().manufacturer() + cpu.getPart().partId().partId(),
-                    "" + cpu.getQuantity(), "" + cpu.getPart().clockSpeedGhz(),
-                    "" + cpu.getPart().powerDrawW(), "" + cpu.getPart().cores());
+            actionListBox.addItem(cpu.getPart().partId().toString(), () -> {
+                infoPanel.removeAllComponents();
+                infoPanel.addComponent(new PartPanels.CPUPanel(cpu.getPart()));
+            }, () -> MessageDialog.showMessageDialog(textGUI, "CPU", cpu.getPart().toString()));
         }
-        result.addComponent(table);
-        // GPUs
-        // ------
-        // manufacturer + manufacturer_part_id, quantity, clock_speed_ghz, vram_gb,
-        // power_draw_w, tflops
-        result.addComponent(new EmptySpace());
-        result.addComponent(new Label("GPUs"));
-        table = new Table<>("Part", "Amt", "Clock Speed (GHz)", "VRAM (GB)", "Power (W)", "TFlops");
+        // repeat for other parts
         for (PartInfo<GPU> gpu : parts.gpus()) {
-            table.getTableModel().addRow("" + gpu.getPart().partId().manufacturer() + gpu.getPart().partId().partId(),
-                    "" + gpu.getQuantity(), "" + gpu.getPart().clockSpeedGhz(),
-                    "" + gpu.getPart().vramGb(), "" + gpu.getPart().powerDrawW(),
-                    "" + gpu.getPart().tflops());
+            actionListBox.addItem(gpu.getPart().partId().toString(), () -> {
+                infoPanel.removeAllComponents();
+                infoPanel.addComponent(new PartPanels.GPUPanel(gpu.getPart()));
+            }, () -> MessageDialog.showMessageDialog(textGUI, "GPU", gpu.getPart().toString()));
         }
-        result.addComponent(table);
-
-        // RAM
-        // ------
-        // manufacturer + manufacturer_part_id, quantity, clock_speed_mhz, ram_gb,
-        // num_sticks
-        result.addComponent(new EmptySpace());
-        result.addComponent(new Label("RAM"));
-        table = new Table<>("Part", "Amt", "Clock Speed (MHz)", "RAM (GB)", "Sticks");
         for (PartInfo<RAM> ram : parts.rams()) {
-            table.getTableModel().addRow("" + ram.getPart().partId().manufacturer() + ram.getPart().partId().partId(),
-                    "" + ram.getQuantity(), "" + ram.getPart().clockSpeedMhz(),
-                    "" + ram.getPart().ramGb(), "" + ram.getPart().numSticks());
+            actionListBox.addItem(ram.getPart().partId().toString(), () -> {
+                infoPanel.removeAllComponents();
+                infoPanel.addComponent(new PartPanels.RAMPanel(ram.getPart()));
+            }, () -> MessageDialog.showMessageDialog(textGUI, "RAM", ram.getPart().toString()));
         }
-        result.addComponent(table);
-
-        // Motherboard
-        // ------
-        // manufacturer + manufacturer_part_id, quantity, pcie_slots, ram_slots,
-        // cpu_slots, max_memory_gb
-        result.addComponent(new EmptySpace());
-        result.addComponent(new Label("Motherboards"));
-        table = new Table<>("Part", "Amt", "PCIE Slots", "RAM Slots", "CPU Slots", "Max Memory (GB)");
         for (PartInfo<Motherboard> motherboard : parts.motherboards()) {
-            table.getTableModel().addRow(
-                    "" + motherboard.getPart().partId().manufacturer() + motherboard.getPart().partId().partId(),
-                    "" + motherboard.getQuantity(), "" + motherboard.getPart().pcieSlots(),
-                    "" + motherboard.getPart().ramSlots(), "" + motherboard.getPart().cpuSlots(),
-                    "" + motherboard.getPart().maxMemoryGb());
+            actionListBox.addItem(motherboard.getPart().partId().toString(), () -> {
+                infoPanel.removeAllComponents();
+                infoPanel.addComponent(new PartPanels.MotherboardPanel(motherboard.getPart()));
+            }, () -> MessageDialog.showMessageDialog(textGUI, "Motherboard", motherboard.getPart().toString()));
         }
-        result.addComponent(table);
-
-        // Cooler
-        // ------
-        // manufacturer + manufacturer_part_id, quantity, tdp_dissipated_w,
-        // power_draw_w, type
-        result.addComponent(new EmptySpace());
-        result.addComponent(new Label("Cooler"));
-        table = new Table<>("Part", "Amt", "TDP (W)", "Power (W)", "Type");
         for (PartInfo<Cooler> cooler : parts.coolers()) {
-            table.getTableModel().addRow(
-                    "" + cooler.getPart().partId().manufacturer() + cooler.getPart().partId().partId(),
-                    "" + cooler.getQuantity(), "" + cooler.getPart().tdpDissipatedW(),
-                    "" + cooler.getPart().powerDrawW(), "" + cooler.getPart().type());
+            actionListBox.addItem(cooler.getPart().partId().toString(), () -> {
+                infoPanel.removeAllComponents();
+                infoPanel.addComponent(new PartPanels.CoolerPanel(cooler.getPart()));
+            }, () -> MessageDialog.showMessageDialog(textGUI, "Cooler", cooler.getPart().toString()));
         }
-        result.addComponent(table);
-
-        // PSU
-        // -----
-        // manufacturer + manufacturer_part_id, quantity, wattage_w_rating, rating,
-        // efficiency_level
-        result.addComponent(new EmptySpace());
-        result.addComponent(new Label("PSU"));
-        table = new Table<>("Part", "Amt", "Wattage (W)", "Rating", "Efficiency");
         for (PartInfo<PSU> psu : parts.psus()) {
-            table.getTableModel().addRow("" + psu.getPart().partId().manufacturer() + psu.getPart().partId().partId(),
-                    "" + psu.getQuantity(), "" + psu.getPart().wattageWRating(),
-                    "" + psu.getPart().rating(), "" + psu.getPart().efficiencyLevel());
+            actionListBox.addItem(psu.getPart().partId().toString(), () -> {
+                infoPanel.removeAllComponents();
+                infoPanel.addComponent(new PartPanels.PSUPanel(psu.getPart()));
+            }, () -> MessageDialog.showMessageDialog(textGUI, "PSU", psu.getPart().toString()));
         }
-        result.addComponent(table);
-
-        // Storage
-        // ------
-        // manufacturer + manufacturer_part_id, quantity, size_gb, type,
-        // sequential_read_mb_s, sequential_write_mb_s
-        result.addComponent(new EmptySpace());
-        result.addComponent(new Label("Storage"));
-        table = new Table<>("Part", "Amt", "Size (GB)", "Type", "Sequential Read (MB/s)", "Sequential Write (MB/s)");
         for (PartInfo<Storage> storage : parts.storage()) {
-            table.getTableModel().addRow(
-                    "" + storage.getPart().partId().manufacturer() + storage.getPart().partId().partId(),
-                    "" + storage.getQuantity(), "" + storage.getPart().sizeGb(),
-                    "" + storage.getPart().type(), "" + storage.getPart().sequentialReadSpeedMbs(),
-                    "" + storage.getPart().sequentialWriteSpeedMbs());
+            actionListBox.addItem(storage.getPart().partId().toString(), () -> {
+                infoPanel.removeAllComponents();
+                infoPanel.addComponent(new PartPanels.StoragePanel(storage.getPart()));
+            }, () -> MessageDialog.showMessageDialog(textGUI, "Storage", storage.getPart().toString()));
         }
-        result.addComponent(table);
+        result.addComponent(actionListBox);
 
-        // Back button
-        result.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
         return result;
     }
 }

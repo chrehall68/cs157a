@@ -108,6 +108,7 @@ public class DesignView extends View {
         }));
         actionPanel.addComponent(new Button("Tags",
                 () -> window.setComponent(new TagView(window, textGUI, designId, false, this).getComponent())));
+        actionPanel.addComponent(new Button("Parts", ()-> window.setComponent(new DesignPartView(window, textGUI, designId, this).getComponent())));
 
         result.addComponent(actionPanel);
 
