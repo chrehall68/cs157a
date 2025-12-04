@@ -1,6 +1,7 @@
 
 package org.example.views;
 
+import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 
 import org.example.dao.DesignDao;
@@ -52,6 +53,7 @@ class DesignPartView extends View {
         Panel result = new Panel();
         result.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
 
+        // left panel, for displaying info and adding parts
         Panel leftPanel = new Panel();
         leftPanel.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
         leftPanel.addComponent(
@@ -83,15 +85,42 @@ class DesignPartView extends View {
         leftPanel.addComponent(infoPanel);
         result.addComponent(leftPanel);
 
+        // update quantity function
+        BiConsumer<String, String> updateQuantity = (mfr, mfrPartId) -> {
+            TextInputDialog dialog = new TextInputDialogBuilder().setTitle("Quantity")
+                    .setDescription("Enter quantity:")
+                    .setValidationPattern(Pattern.compile("[0-9]+"), "Please enter a number").build();
+            String quantity = dialog.showDialog(textGUI);
+            if (quantity != null && !quantity.isEmpty()) {
+                try {
+                    boolean success = new DesignDao().updateQuantity(designId, mfr, mfrPartId,
+                            Integer.parseInt(quantity));
+                    if (!success) {
+                        MessageDialog.showMessageDialog(textGUI, "Error",
+                                "Failed to update quantity of " + mfr + " "
+                                        + mfrPartId + " to " + quantity);
+                    } else {
+                        MessageDialog.showMessageDialog(textGUI, "Success",
+                                "Successfully updated quantity of " + mfr + " " + mfrPartId + " to " + quantity);
+                        // refresh the view
+                        window.setComponent(new DesignPartView(window, textGUI, designId, parent).getComponent());
+                    }
+                } catch (Exception e) {
+                    MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
+                }
+            }
+        };
+
+        // right panel, for displaying the parts
         Panel rightPanel = new Panel();
-        rightPanel.addComponent(new Label("Current Components (select to edit quantity):"));
+        rightPanel.addComponent(new Label("Edit Existing Parts:"));
         CustomListBox actionListBox = new CustomListBox();
         for (PartInfo<CPU> cpu : parts.cpus()) {
             actionListBox.addItem(cpu.getPart().partId().toString(), () -> {
                 infoPanel.removeAllComponents();
                 infoPanel.addComponent(new Label("Quantity: " + cpu.getQuantity()));
                 infoPanel.addComponent(new PartPanels.CPUPanel(cpu.getPart()));
-            }, () -> MessageDialog.showMessageDialog(textGUI, "CPU", cpu.getPart().toString()));
+            }, () -> updateQuantity.accept(cpu.getPart().partId().manufacturer(), cpu.getPart().partId().partId()));
         }
         // repeat for other parts
         for (PartInfo<GPU> gpu : parts.gpus()) {
@@ -99,42 +128,49 @@ class DesignPartView extends View {
                 infoPanel.removeAllComponents();
                 infoPanel.addComponent(new Label("Quantity: " + gpu.getQuantity()));
                 infoPanel.addComponent(new PartPanels.GPUPanel(gpu.getPart()));
-            }, () -> MessageDialog.showMessageDialog(textGUI, "GPU", gpu.getPart().toString()));
+            }, () -> updateQuantity.accept(gpu.getPart().partId().manufacturer(), gpu.getPart().partId().partId()));
         }
         for (PartInfo<RAM> ram : parts.rams()) {
             actionListBox.addItem(ram.getPart().partId().toString(), () -> {
                 infoPanel.removeAllComponents();
                 infoPanel.addComponent(new Label("Quantity: " + ram.getQuantity()));
                 infoPanel.addComponent(new PartPanels.RAMPanel(ram.getPart()));
-            }, () -> MessageDialog.showMessageDialog(textGUI, "RAM", ram.getPart().toString()));
+            }, () -> updateQuantity.accept(ram.getPart().partId().manufacturer(), ram.getPart().partId().partId()));
         }
         for (PartInfo<Motherboard> motherboard : parts.motherboards()) {
             actionListBox.addItem(motherboard.getPart().partId().toString(), () -> {
                 infoPanel.removeAllComponents();
                 infoPanel.addComponent(new Label("Quantity: " + motherboard.getQuantity()));
                 infoPanel.addComponent(new PartPanels.MotherboardPanel(motherboard.getPart()));
-            }, () -> MessageDialog.showMessageDialog(textGUI, "Motherboard", motherboard.getPart().toString()));
+            }, () -> updateQuantity.accept(motherboard.getPart().partId().manufacturer(),
+                    motherboard.getPart().partId().partId()));
         }
         for (PartInfo<Cooler> cooler : parts.coolers()) {
             actionListBox.addItem(cooler.getPart().partId().toString(), () -> {
                 infoPanel.removeAllComponents();
                 infoPanel.addComponent(new Label("Quantity: " + cooler.getQuantity()));
                 infoPanel.addComponent(new PartPanels.CoolerPanel(cooler.getPart()));
-            }, () -> MessageDialog.showMessageDialog(textGUI, "Cooler", cooler.getPart().toString()));
+            }, () -> updateQuantity.accept(cooler.getPart().partId().manufacturer(),
+                    cooler.getPart().partId().partId()));
         }
         for (PartInfo<PSU> psu : parts.psus()) {
             actionListBox.addItem(psu.getPart().partId().toString(), () -> {
                 infoPanel.removeAllComponents();
                 infoPanel.addComponent(new Label("Quantity: " + psu.getQuantity()));
                 infoPanel.addComponent(new PartPanels.PSUPanel(psu.getPart()));
-            }, () -> MessageDialog.showMessageDialog(textGUI, "PSU", psu.getPart().toString()));
+            }, () -> updateQuantity.accept(psu.getPart().partId().manufacturer(), psu.getPart().partId().partId()));
         }
         for (PartInfo<Storage> storage : parts.storage()) {
             actionListBox.addItem(storage.getPart().partId().toString(), () -> {
                 infoPanel.removeAllComponents();
                 infoPanel.addComponent(new Label("Quantity: " + storage.getQuantity()));
                 infoPanel.addComponent(new PartPanels.StoragePanel(storage.getPart()));
-            }, () -> MessageDialog.showMessageDialog(textGUI, "Storage", storage.getPart().toString()));
+            }, () -> updateQuantity.accept(storage.getPart().partId().manufacturer(),
+                    storage.getPart().partId().partId()));
+        }
+        if (actionListBox.getItemCount() > 0) {
+            actionListBox.setSelectedIndex(0);
+            actionListBox.getItemAt(0).getHoverAction().run();
         }
         rightPanel.addComponent(actionListBox);
         result.addComponent(rightPanel);

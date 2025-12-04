@@ -1,5 +1,6 @@
 package org.example.dao;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -146,6 +147,18 @@ public class DesignDao {
             s.setString(3, manufacturerPartId);
             s.setInt(4, quantity);
             return s.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateQuantity(int designId, String manufacturer, String manufacturerPartId, int quantity)
+            throws Exception {
+        try (Connection c = Db.get(); CallableStatement s = c.prepareCall("CALL update_quantity(?, ?, ?, ?)")) {
+            s.setInt(1, designId);
+            s.setString(2, manufacturer);
+            s.setString(3, manufacturerPartId);
+            s.setInt(4, quantity);
+            s.execute();
+            return s.getUpdateCount() > 0;
         }
     }
 
