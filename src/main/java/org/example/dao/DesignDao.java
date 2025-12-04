@@ -137,6 +137,26 @@ public class DesignDao {
         }
     }
 
+    public boolean addPart(int designId, String manufacturer, String manufacturerPartId, int quantity)
+            throws Exception {
+        try (Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement("INSERT INTO DesignPart VALUES (?, ?, ?, ?)")) {
+            s.setInt(1, designId);
+            s.setString(2, manufacturer);
+            s.setString(3, manufacturerPartId);
+            s.setInt(4, quantity);
+            return s.executeUpdate() > 0;
+        }
+    }
+
+    public boolean deleteDesign(int designId) throws Exception {
+        try (Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement("DELETE FROM Design WHERE design_id=?")) {
+            s.setInt(1, designId);
+            return s.executeUpdate() > 0;
+        }
+    }
+
     public Parts getParts(int designId) throws Exception {
         try {
             Connection c = Db.get();
