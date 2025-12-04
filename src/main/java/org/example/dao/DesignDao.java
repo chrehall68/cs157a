@@ -1,5 +1,6 @@
 package org.example.dao;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -10,6 +11,7 @@ import java.util.List;
 import org.example.Db;
 import org.example.model.AnonymizedDesign;
 import org.example.model.Design;
+import org.example.model.DesignVendorSells;
 import org.example.model.Tag;
 import org.example.model.parts.CPU;
 import org.example.model.parts.Cooler;
@@ -137,6 +139,38 @@ public class DesignDao {
         }
     }
 
+    public boolean addPart(int designId, String manufacturer, String manufacturerPartId, int quantity)
+            throws Exception {
+        try (Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement("INSERT INTO DesignPart VALUES (?, ?, ?, ?)")) {
+            s.setInt(1, designId);
+            s.setString(2, manufacturer);
+            s.setString(3, manufacturerPartId);
+            s.setInt(4, quantity);
+            return s.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateQuantity(int designId, String manufacturer, String manufacturerPartId, int quantity)
+            throws Exception {
+        try (Connection c = Db.get(); CallableStatement s = c.prepareCall("CALL update_quantity(?, ?, ?, ?)")) {
+            s.setInt(1, designId);
+            s.setString(2, manufacturer);
+            s.setString(3, manufacturerPartId);
+            s.setInt(4, quantity);
+            s.execute();
+            return s.getUpdateCount() > 0;
+        }
+    }
+
+    public boolean deleteDesign(int designId) throws Exception {
+        try (Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement("DELETE FROM Design WHERE design_id=?")) {
+            s.setInt(1, designId);
+            return s.executeUpdate() > 0;
+        }
+    }
+
     public Parts getParts(int designId) throws Exception {
         try {
             Connection c = Db.get();
@@ -243,6 +277,32 @@ public class DesignDao {
             return new Parts(cpus, gpus, rams, motherboards, coolers, psus, storages);
         } catch (Exception exception) {
             throw exception;
+        }
+    }
+
+    public List<DesignVendorSells> getDesignVendorSells(int designId) throws Exception {
+        try (
+                Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement(
+                        """
+                                SELECT dp.manufacturer, dp.manufacturer_part_id,
+                                       v.name AS vendor, v.website_link, s.inventory,
+                                       s.product_link, s.price
+                                FROM DesignPart dp
+                                INNER JOIN Sells s ON s.manufacturer = dp.manufacturer
+                                AND s.manufacturer_part_id = dp.manufacturer_part_id
+                                INNER JOIN Vendor v ON v.vendor_id = s.vendor_id
+                                WHERE dp.design_id = ?
+                                ORDER BY dp.manufacturer, dp.manufacturer_part_id, s.price;
+                                """)) {
+            s.setInt(1, designId);
+            ResultSet rs = s.executeQuery();
+            List<DesignVendorSells> designVendorSells = new ArrayList<>();
+            while (rs.next()) {
+                designVendorSells.add(new DesignVendorSells(rs.getString(1), rs.getString(2), rs.getString(3),
+                        rs.getString(4), rs.getInt(5), rs.getString(6), rs.getBigDecimal(7)));
+            }
+            return designVendorSells;
         }
     }
 

@@ -1,12 +1,15 @@
 package org.example.views;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.util.List;
+import java.util.function.BiConsumer;
 
-import org.example.Db;
+import org.example.dao.PartDao;
 import org.example.model.parts.CPU;
-import org.example.model.parts.PartId;
+import org.example.model.parts.Cooler;
+import org.example.model.parts.GPU;
+import org.example.model.parts.Motherboard;
+import org.example.model.parts.PSU;
+import org.example.model.parts.Storage;
 
 import com.googlecode.lanterna.gui2.ActionListBox;
 import com.googlecode.lanterna.gui2.Button;
@@ -24,11 +27,15 @@ import com.googlecode.lanterna.gui2.dialogs.MessageDialog;
 public class PartView extends View {
     private int partTypeIdx;
     private View parent;
+    private BiConsumer<String, String> fn;
 
-    public PartView(Window window, WindowBasedTextGUI textGUI, int partTypeIdx, View parent) {
+    // fn should take manufacturer, manufacturer_part_id, and quantity
+    public PartView(Window window, WindowBasedTextGUI textGUI, int partTypeIdx, BiConsumer<String, String> fn,
+            View parent) {
         super(window, textGUI);
         this.partTypeIdx = partTypeIdx;
         this.parent = parent;
+        this.fn = fn;
     }
 
     @Override
@@ -51,7 +58,7 @@ public class PartView extends View {
         comboBox.addItem("Cooler");
         comboBox.setSelectedIndex(partTypeIdx);
         comboBox.addListener((selected, previous, changedByUserInteraction) -> {
-            window.setComponent(new PartView(window, textGUI, selected, parent).getComponent());
+            window.setComponent(new PartView(window, textGUI, selected, fn, parent).getComponent());
         });
         buttons.addComponent(comboBox);
         buttons.addComponent(new EmptySpace());
@@ -62,23 +69,48 @@ public class PartView extends View {
         // displayed parts
         String partType = comboBox.getSelectedItem();
         ActionListBox parts = new ActionListBox();
-        if (partType.equals("CPU")) {
-            try {
-                Connection c = Db.get();
-                PreparedStatement s = c.prepareStatement("SELECT * FROM CPU");
-                ResultSet rs = s.executeQuery();
-                while (rs.next()) {
-                    CPU cpu = new CPU(new PartId(rs.getString(1), rs.getString(2)), rs.getInt(3), rs.getInt(4),
-                            rs.getInt(5));
+        try {
+            if (partType.equals("CPU")) {
+                List<CPU> cpus = new PartDao().getCPUs();
+                for (CPU cpu : cpus) {
+
                     parts.addItem(cpu.partId().toString(),
-                            () -> MessageDialog.showMessageDialog(textGUI, cpu.partId().toString(), "hi"));
+                            () -> fn.accept(cpu.partId().manufacturer(), cpu.partId().partId()));
                 }
-                rs.close();
-                s.close();
-                c.close();
-            } catch (Exception e) {
-                MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
+            } else if (partType.equals("GPU")) {
+                List<GPU> gpus = new PartDao().getGPUs();
+                for (GPU gpu : gpus) {
+                    parts.addItem(gpu.partId().toString(),
+                            () -> fn.accept(gpu.partId().manufacturer(), gpu.partId().partId()));
+                }
+            } else if (partType.equals("Motherboard")) {
+                List<Motherboard> motherboards = new PartDao().getMotherboards();
+                for (Motherboard motherboard : motherboards) {
+                    parts.addItem(motherboard.partId().toString(),
+                            () -> fn.accept(motherboard.partId().manufacturer(), motherboard.partId().partId()));
+                }
+            } else if (partType.equals("Cooler")) {
+                List<Cooler> coolers = new PartDao().getCoolers();
+                for (Cooler cooler : coolers) {
+                    parts.addItem(cooler.partId().toString(),
+                            () -> fn.accept(cooler.partId().manufacturer(), cooler.partId().partId()));
+                }
+            } else if (partType.equals("PSU")) {
+                List<PSU> psus = new PartDao().getPSU();
+                for (PSU psu : psus) {
+                    parts.addItem(psu.partId().toString(),
+                            () -> fn.accept(psu.partId().manufacturer(), psu.partId().partId()));
+                }
+            } else {
+                // Storage
+                List<Storage> storages = new PartDao().getStorages();
+                for (Storage storage : storages) {
+                    parts.addItem(storage.partId().toString(),
+                            () -> fn.accept(storage.partId().manufacturer(), storage.partId().partId()));
+                }
             }
+        } catch (Exception e) {
+            MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
         }
         result.addComponent(parts);
         return result;

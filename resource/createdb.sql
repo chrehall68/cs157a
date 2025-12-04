@@ -176,7 +176,7 @@ CREATE TABLE VendorManager(
 
 -- Triggers
 -- trigger to set the creation date when something becomes "built"
-delimiter //
+DELIMITER //
 CREATE TRIGGER creation_date_trigger
 BEFORE UPDATE ON Design
 FOR EACH ROW
@@ -185,7 +185,7 @@ BEGIN
         SET NEW.creation_date = CURRENT_DATE();
     END IF;
 END //
-delimiter ;
+DELIMITER ;
 
 -- View for anonymized public designs
 CREATE VIEW AnonymizedDesign AS (
@@ -194,6 +194,19 @@ CREATE VIEW AnonymizedDesign AS (
   FROM Design d
   WHERE d.visibility = 'public'
 );
+
+-- Procedure for updating part quantity
+-- and maybe removing part from design if quantity = 0
+DELIMITER //
+CREATE PROCEDURE update_quantity(IN design_id INTEGER UNSIGNED, IN manufacturer VARCHAR(100), IN manufacturer_part_id VARCHAR(100), IN quantity INTEGER UNSIGNED)
+BEGIN
+  IF quantity=0 THEN
+    DELETE FROM DesignPart dp WHERE dp.design_id = design_id AND dp.manufacturer = manufacturer AND dp.manufacturer_part_id = manufacturer_part_id; 
+  ELSE 
+    UPDATE DesignPart dp SET dp.quantity=quantity WHERE dp.design_id = design_id AND dp.manufacturer = manufacturer AND dp.manufacturer_part_id = manufacturer_part_id;
+  END IF;
+END //
+DELIMITER ;
 
 -- Filler Data
 INSERT INTO User (display_name, password, is_admin) VALUES
