@@ -26,9 +26,8 @@ import org.example.model.parts.Storage;
 
 public class DesignDao {
     public List<Design> getUserDesigns(long userId) throws Exception {
-        try {
-            Connection c = Db.get();
-            PreparedStatement s = c.prepareStatement("SELECT * FROM Design WHERE user_id=?");
+        try (Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement("SELECT * FROM Design WHERE user_id=?")) {
             s.setLong(1, userId);
             ResultSet rs = s.executeQuery();
             List<Design> results = new ArrayList<>();
@@ -44,8 +43,6 @@ public class DesignDao {
                 results.add(design);
             }
             rs.close();
-            s.close();
-            c.close();
             return results;
         } catch (Exception e) {
             throw e;

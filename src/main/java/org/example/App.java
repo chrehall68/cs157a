@@ -30,19 +30,24 @@ public class App {
                     "Error reading properties file. Make sure that there is a file named app.properties in the current directory.");
             System.exit(1);
         }
-        // Setup terminal and screen layers
-        Terminal terminal = new DefaultTerminalFactory().createHeadlessTerminal();
-        Screen screen = new TerminalScreen(terminal);
-        screen.startScreen();
+        if (properties.containsKey("TUI") && properties.getProperty("TUI").toLowerCase().equals("true")) {
 
-        // Create window to hold the panel
-        BasicWindow window = new BasicWindow();
-        window.setHints(List.of(Window.Hint.CENTERED));
+            // Setup terminal and screen layers
+            Terminal terminal = new DefaultTerminalFactory().createHeadlessTerminal();
+            Screen screen = new TerminalScreen(terminal);
+            screen.startScreen();
 
-        // Create gui and start gui
-        MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
-                new EmptySpace(TextColor.ANSI.BLUE));
-        window.setComponent(new LoginMenu(window, gui).getComponent());
-        gui.addWindowAndWait(window);
+            // Create window to hold the panel
+            BasicWindow window = new BasicWindow();
+            window.setHints(List.of(Window.Hint.CENTERED));
+
+            // Create gui and start gui
+            MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
+                    new EmptySpace(TextColor.ANSI.BLUE));
+            window.setComponent(new LoginMenu(window, gui).getComponent());
+            gui.addWindowAndWait(window);
+        } else {
+            new ScannerApp().run();
+        }
     }
 }
