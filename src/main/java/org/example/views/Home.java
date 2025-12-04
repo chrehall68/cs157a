@@ -23,11 +23,13 @@ public class Home extends View {
         actionListBox.addItem("Browse Public Designs",
                 () -> window.setComponent(new PublicDesigns(window, textGUI, this).getComponent()));
         actionListBox.addItem("New Design",
-                () -> window.setComponent(new CreateDesign(window, textGUI, userId, this).getComponent()));
+                () -> window.setComponent(
+                        new CreateDesign(window, textGUI, userId, this).getComponent()));
         actionListBox.addItem("Browse Parts",
                 () -> window.setComponent(new PartView(window, textGUI, 0, (__, ___) -> {
                 }, this).getComponent()));
-        // TODO - display specs
+        actionListBox.addItem("Manage Vendors/Parts", () -> window
+                .setComponent(new VendorView(window, textGUI, userId, this).getComponent()));
         actionListBox.addItem("Socials", () -> MessageDialog.showMessageDialog(textGUI, "TODO", "yes"));
         actionListBox.addItem("Quit", () -> System.exit(0));
         return actionListBox;

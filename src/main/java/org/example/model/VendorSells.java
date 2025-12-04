@@ -2,7 +2,7 @@ package org.example.model;
 
 import java.math.BigDecimal;
 
-public record DesignVendorSells(
+public record VendorSells(
         String manufacturer,
         String manufacturerPartId,
         String vendor,

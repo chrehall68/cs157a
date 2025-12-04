@@ -32,11 +32,13 @@ import com.googlecode.lanterna.gui2.dialogs.TextInputDialogBuilder;
 // a single design's parts
 class DesignPartView extends View {
     private int designId;
+    private boolean readonly;
     private View parent;
 
-    public DesignPartView(Window window, WindowBasedTextGUI textGUI, int designId, View parent) {
+    public DesignPartView(Window window, WindowBasedTextGUI textGUI, int designId, boolean readonly, View parent) {
         super(window, textGUI);
         this.designId = designId;
+        this.readonly = readonly;
         this.parent = parent;
     }
 
@@ -56,31 +58,36 @@ class DesignPartView extends View {
         // left panel, for displaying info and adding parts
         Panel leftPanel = new Panel();
         leftPanel.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
-        leftPanel.addComponent(
-                new Button("Add Part", () -> window.setComponent(new PartView(window, textGUI, 0, (mfr, mfrPartId) -> {
-                    try {
-                        TextInputDialog dialog = new TextInputDialogBuilder().setTitle("Quantity")
-                                .setDescription("Enter quantity:")
-                                .setValidationPattern(Pattern.compile("[0-9]+"), "Please enter a number").build();
-                        String quantity = dialog.showDialog(textGUI);
-                        if (quantity != null && !quantity.isEmpty()) {
-                            boolean success = new DesignDao().addPart(designId, mfr, mfrPartId,
-                                    Integer.parseInt(quantity));
-                            if (!success) {
-                                MessageDialog.showMessageDialog(textGUI, "Error",
-                                        "Failed to add " + quantity + " of " + mfrPartId + " " + mfr + " to design.");
-                            } else {
-                                MessageDialog.showMessageDialog(textGUI, "Success",
-                                        "Successfully added " + quantity + " of " + mfrPartId + " " + mfr
-                                                + " to design.");
-                            }
-                        } else if (quantity != null && quantity.isEmpty()) {
-                            MessageDialog.showMessageDialog(textGUI, "Error", "Please enter a quantity.");
-                        }
-                    } catch (Exception e) {
-                        MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
-                    }
-                }, this).getComponent())));
+        if (!readonly) {
+            leftPanel.addComponent(
+                    new Button("Add Part",
+                            () -> window.setComponent(new PartView(window, textGUI, 0, (mfr, mfrPartId) -> {
+                                try {
+                                    TextInputDialog dialog = new TextInputDialogBuilder().setTitle("Quantity")
+                                            .setDescription("Enter quantity:")
+                                            .setValidationPattern(Pattern.compile("[0-9]+"), "Please enter a number")
+                                            .build();
+                                    String quantity = dialog.showDialog(textGUI);
+                                    if (quantity != null && !quantity.isEmpty()) {
+                                        boolean success = new DesignDao().addPart(designId, mfr, mfrPartId,
+                                                Integer.parseInt(quantity));
+                                        if (!success) {
+                                            MessageDialog.showMessageDialog(textGUI, "Error",
+                                                    "Failed to add " + quantity + " of " + mfrPartId + " " + mfr
+                                                            + " to design.");
+                                        } else {
+                                            MessageDialog.showMessageDialog(textGUI, "Success",
+                                                    "Successfully added " + quantity + " of " + mfrPartId + " " + mfr
+                                                            + " to design.");
+                                        }
+                                    } else if (quantity != null && quantity.isEmpty()) {
+                                        MessageDialog.showMessageDialog(textGUI, "Error", "Please enter a quantity.");
+                                    }
+                                } catch (Exception e) {
+                                    MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
+                                }
+                            }, this).getComponent())));
+        }
         leftPanel.addComponent(new Button("Vendors", () -> window.setComponent(
                 new DesignVendorSellsView(window, textGUI, designId, this).getComponent())));
         Panel infoPanel = new Panel();
@@ -88,7 +95,8 @@ class DesignPartView extends View {
         result.addComponent(leftPanel);
 
         // update quantity function
-        BiConsumer<String, String> updateQuantity = (mfr, mfrPartId) -> {
+        BiConsumer<String, String> updateQuantity = readonly ? (__, ___) -> {
+        } : (mfr, mfrPartId) -> {
             TextInputDialog dialog = new TextInputDialogBuilder().setTitle("Quantity")
                     .setDescription("Enter quantity:")
                     .setValidationPattern(Pattern.compile("[0-9]+"), "Please enter a number").build();
@@ -105,7 +113,8 @@ class DesignPartView extends View {
                         MessageDialog.showMessageDialog(textGUI, "Success",
                                 "Successfully updated quantity of " + mfr + " " + mfrPartId + " to " + quantity);
                         // refresh the view
-                        window.setComponent(new DesignPartView(window, textGUI, designId, parent).getComponent());
+                        window.setComponent(
+                                new DesignPartView(window, textGUI, designId, readonly, parent).getComponent());
                     }
                 } catch (Exception e) {
                     MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
@@ -115,7 +124,11 @@ class DesignPartView extends View {
 
         // right panel, for displaying the parts
         Panel rightPanel = new Panel();
-        rightPanel.addComponent(new Label("Edit Existing Parts:"));
+        if (readonly) {
+            rightPanel.addComponent(new Label("Parts:"));
+        } else {
+            rightPanel.addComponent(new Label("Edit Existing Parts:"));
+        }
         CustomListBox actionListBox = new CustomListBox();
         for (PartInfo<CPU> cpu : parts.cpus()) {
             actionListBox.addItem(cpu.getPart().partId().toString(), () -> {

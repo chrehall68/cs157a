@@ -11,8 +11,8 @@ import java.util.List;
 import org.example.Db;
 import org.example.model.AnonymizedDesign;
 import org.example.model.Design;
-import org.example.model.DesignVendorSells;
 import org.example.model.Tag;
+import org.example.model.VendorSells;
 import org.example.model.parts.CPU;
 import org.example.model.parts.Cooler;
 import org.example.model.parts.GPU;
@@ -280,7 +280,7 @@ public class DesignDao {
         }
     }
 
-    public List<DesignVendorSells> getDesignVendorSells(int designId) throws Exception {
+    public List<VendorSells> getDesignVendorSells(int designId) throws Exception {
         try (
                 Connection c = Db.get();
                 PreparedStatement s = c.prepareStatement(
@@ -297,9 +297,9 @@ public class DesignDao {
                                 """)) {
             s.setInt(1, designId);
             ResultSet rs = s.executeQuery();
-            List<DesignVendorSells> designVendorSells = new ArrayList<>();
+            List<VendorSells> designVendorSells = new ArrayList<>();
             while (rs.next()) {
-                designVendorSells.add(new DesignVendorSells(rs.getString(1), rs.getString(2), rs.getString(3),
+                designVendorSells.add(new VendorSells(rs.getString(1), rs.getString(2), rs.getString(3),
                         rs.getString(4), rs.getInt(5), rs.getString(6), rs.getBigDecimal(7)));
             }
             return designVendorSells;

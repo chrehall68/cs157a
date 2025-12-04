@@ -64,6 +64,8 @@ public class AnonymizedDesignView extends View {
         actionPanel.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
         actionPanel.addComponent(new Button("Tags",
                 () -> window.setComponent(new TagView(window, textGUI, designId, true, parent).getComponent())));
+        actionPanel.addComponent(new Button("Parts",
+                () -> window.setComponent(new DesignPartView(window, textGUI, designId, true, this).getComponent())));
 
         result.addComponent(actionPanel);
 
