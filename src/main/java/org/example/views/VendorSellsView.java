@@ -54,7 +54,7 @@ class SellsView extends View {
         inventoryPanel.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
         inventoryPanel.addComponent(new Label("Inventory"));
         TextBox inventoryBox = new TextBox(new TerminalSize(10, 1), "" + sell.inventory());
-        inventoryBox.setValidationPattern(Pattern.compile("[0-9]+"));
+        inventoryBox.setValidationPattern(Pattern.compile("[0-9]{1,8}"));
         inventoryPanel.addComponent(inventoryBox);
         result.addComponent(inventoryPanel);
 
@@ -69,11 +69,14 @@ class SellsView extends View {
         pricePanel.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
         pricePanel.addComponent(new Label("Price"));
         TextBox priceBox = new TextBox(new TerminalSize(10, 1), sell.price().toString());
-        priceBox.setValidationPattern(Pattern.compile("[0-9]+(\\.([0-9]+)?)?"));
+        priceBox.setValidationPattern(Pattern.compile("[0-9]{1,7}(\\.([0-9]+)?)?"));
         pricePanel.addComponent(priceBox);
         result.addComponent(pricePanel);
 
-        result.addComponent(new Button("Save", () -> {
+        Panel actionPanel = new Panel();
+        actionPanel.setLayoutManager(new LinearLayout(Direction.HORIZONTAL));
+        actionPanel.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
+        actionPanel.addComponent(new Button("Save", () -> {
             int inventory = 0;
             try {
                 inventory = Integer.parseInt(inventoryBox.getText());
@@ -105,7 +108,22 @@ class SellsView extends View {
                 MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
             }
         }));
-        result.addComponent(new Button("Back", () -> window.setComponent(parent.getComponent())));
+        actionPanel.addComponent(new Button("Delete", () -> {
+            try {
+                boolean success = new SellsDao().delete((int) vendorId, manufacturer, manufacturerPartId);
+                if (success) {
+                    MessageDialog.showMessageDialog(textGUI, "Success", "Successfully deleted sell");
+                    // and redirect to parent
+                    window.setComponent(parent.getComponent());
+                } else {
+                    MessageDialog.showMessageDialog(textGUI, "Error", "Failed to delete sell");
+                }
+
+            } catch (Exception e) {
+                MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
+            }
+        }));
+        result.addComponent(actionPanel);
         return result;
     }
 
@@ -174,7 +192,6 @@ public class VendorSellsView extends View {
                         dvs.price().toString());
             }
             rightPanel.addComponent(table);
-            result.addComponent(rightPanel);
             table.setSelectAction(() -> window.setComponent(
                     new SellsView(window, textGUI, vendorId, lst.get(table.getSelectedRow()).manufacturer(),
                             lst.get(table.getSelectedRow()).manufacturerPartId(), this)
@@ -182,6 +199,10 @@ public class VendorSellsView extends View {
         } catch (Exception e) {
             MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
         }
+        rightPanel.addComponent(new Button("Sell new Part",
+                () -> window.setComponent(new AddPartMenu(window, textGUI, vendorId, this).getComponent())));
+
+        result.addComponent(rightPanel);
 
         return result;
     }

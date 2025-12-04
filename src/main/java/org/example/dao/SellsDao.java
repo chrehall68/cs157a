@@ -164,7 +164,7 @@ public class SellsDao {
     // 1) Ensure Part(manufacturer, manufacturer_part_id) exists (insert if missing)
     // 2) Insert row into Sells for that vendor + part
     // Everything happens in ONE transaction; rollback on any failure.
-    public boolean createNewPartAndSell(Sell s) {
+    public boolean createNewPartAndSell(Sell s) throws Exception {
         String checkPartSql = "SELECT 1 FROM Part WHERE manufacturer = ? AND manufacturer_part_id = ?";
         String insertPartSql = "INSERT INTO Part (manufacturer, manufacturer_part_id) VALUES (?, ?)";
         String insertSellsSql = "INSERT INTO Sells (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) "
@@ -225,12 +225,11 @@ public class SellsDao {
             if (c != null) {
                 try {
                     c.rollback();
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
+                } catch (SQLException sqlE) {
+                    throw sqlE;
                 }
             }
-            e.printStackTrace();
-            return false;
+            throw e;
         } finally {
             if (c != null) {
                 try {
