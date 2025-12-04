@@ -12,6 +12,7 @@ import org.example.dao.DesignDao;
 import org.example.dao.SocialDao;
 import org.example.dao.TagDao;
 import org.example.dao.UserDao;
+import org.example.model.AnonymizedDesign;
 import org.example.model.Design;
 import org.example.model.Social;
 import org.example.model.Tag;
@@ -102,16 +103,23 @@ class PartViews {
 class ScannerDesignPartView implements Runnable {
     private final Scanner scanner;
     private final int designId;
+    private final boolean readonly;
 
-    public ScannerDesignPartView(Scanner scanner, int designId) {
+    public ScannerDesignPartView(Scanner scanner, int designId, boolean readonly) {
         this.scanner = scanner;
         this.designId = designId;
+        this.readonly = readonly;
     }
 
     public void run() {
         int choice = -1;
         while (choice != 5) {
-            System.out.println("\n--- Manage Design Parts (Design ID: " + designId + ") ---");
+            if (!readonly) {
+                System.out.println("\n--- Manage Design Parts (Design ID: " + designId + ") ---");
+            } else {
+                System.out.println("\n--- View Design Parts (Design ID: " + designId + ") ---");
+            }
+
             Parts parts = null;
             try {
                 parts = new DesignDao().getParts(designId);
@@ -210,17 +218,35 @@ class ScannerDesignPartView implements Runnable {
             }
 
             System.out.println("\nActions:");
-            System.out.println("1. Add Part");
-            System.out.println("2. View Part Info");
-            System.out.println("3. Update Part Quantity");
-            System.out.println("4. View Part Vendors");
-            System.out.println("5. Back");
+            if (!readonly) {
+                System.out.println("1. Add Part");
+                System.out.println("2. View Part Info");
+                System.out.println("3. Update Part Quantity");
+                System.out.println("4. View Part Vendors");
+                System.out.println("5. Back");
+            } else {
+                System.out.println("1: View Part Info");
+                System.out.println("2: View Part Vendors");
+                System.out.println("3: Back");
+            }
             System.out.print("Enter your choice: ");
             try {
                 choice = Integer.parseInt(scanner.nextLine());
             } catch (Exception e) {
                 System.out.println("Please enter a valid number.");
                 continue;
+            }
+            if (readonly) {
+                // adjust choice to match non-readonly
+                if (choice == 1) {
+                    choice = 2;
+                } else if (choice == 2) {
+                    choice = 4;
+                } else if (choice == 3) {
+                    choice = 5;
+                } else {
+                    choice = -1;
+                }
             }
 
             if (choice == 1) {
@@ -425,10 +451,12 @@ class ScannerSocialView implements Runnable {
 class ScannerTagView implements Runnable {
     private final Scanner scanner;
     private final int designId;
+    private final boolean readonly;
 
-    public ScannerTagView(Scanner scanner, int designId) {
+    public ScannerTagView(Scanner scanner, int designId, boolean readonly) {
         this.scanner = scanner;
         this.designId = designId;
+        this.readonly = readonly;
     }
 
     @Override
@@ -437,16 +465,6 @@ class ScannerTagView implements Runnable {
             int choice = -1;
             while (choice != 3) {
                 System.out.println("\n--- Tags ---");
-                System.out.println("1. Add Tag");
-                System.out.println("2. Delete Tag");
-                System.out.println("3. Back");
-                System.out.print("Enter your choice: ");
-                try {
-                    choice = Integer.parseInt(scanner.nextLine());
-                } catch (NumberFormatException e) {
-                    System.out.println("Invalid input. Please enter a number.");
-                    continue;
-                }
 
                 List<Tag> designTags = new ArrayList<>();
                 try {
@@ -461,6 +479,31 @@ class ScannerTagView implements Runnable {
                 } else {
                     for (int i = 0; i < designTags.size(); i++) {
                         System.out.println(i + ". " + designTags.get(i).tagText());
+                    }
+                }
+
+                if (!readonly) {
+                    System.out.println("1. Add Tag");
+                    System.out.println("2. Delete Tag");
+                    System.out.println("3. Back");
+                } else {
+                    System.out.println("1. Back");
+                }
+                System.out.print("Enter your choice: ");
+
+                try {
+                    choice = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid input. Please enter a number.");
+                    continue;
+                }
+
+                // adjust choice if in readonly mode
+                if (readonly) {
+                    if (choice == 1) {
+                        choice = 3;
+                    } else {
+                        choice = -1;
                     }
                 }
 
@@ -571,10 +614,12 @@ class ScannerTagView implements Runnable {
 class ScannerDesignView implements Runnable {
     private final Scanner scanner;
     private final int designId;
+    private final boolean readonly;
 
-    public ScannerDesignView(Scanner scanner, int designId) {
+    public ScannerDesignView(Scanner scanner, int designId, boolean readonly) {
         this.scanner = scanner;
         this.designId = designId;
+        this.readonly = readonly;
     }
 
     public void run() {
@@ -592,14 +637,34 @@ class ScannerDesignView implements Runnable {
                 }
 
                 System.out.println("\nActions:");
-                System.out.println("1. Edit");
-                System.out.println("2. Delete");
-                System.out.println("3. View Tags");
-                System.out.println("4. View Parts");
-                System.out.println("5. Back");
+                if (!readonly) {
+                    System.out.println("1. Edit");
+                    System.out.println("2. Delete");
+                    System.out.println("3. View Tags");
+                    System.out.println("4. View Parts");
+                    System.out.println("5. Back");
+                } else {
+                    System.out.println("1. View Tags");
+                    System.out.println("2. View Parts");
+                    System.out.println("3. Back");
+                }
 
                 System.out.print("Enter your choice: ");
                 choice = Integer.parseInt(scanner.nextLine());
+
+                // adjust choice to account for readonly
+                if (readonly) {
+                    if (choice == 1) {
+                        choice = 3;
+                    } else if (choice == 2) {
+                        choice = 4;
+                    } else if (choice == 3) {
+                        choice = 5;
+                    } else {
+                        choice = -1;
+                    }
+                }
+
                 if (choice == 1) {
                     System.out.println("Enter the new nickname: ");
                     String newNickname = scanner.nextLine();
@@ -633,13 +698,55 @@ class ScannerDesignView implements Runnable {
                         System.out.println("Error deleting design: " + e.getMessage());
                     }
                 } else if (choice == 3) {
-                    new ScannerTagView(scanner, designId).run();
+                    new ScannerTagView(scanner, designId, readonly).run();
                 } else if (choice == 4) {
-                    new ScannerDesignPartView(scanner, designId).run();
+                    new ScannerDesignPartView(scanner, designId, readonly).run();
                 } else {
                     break; // go back to previous
                 }
             }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+class ScannerPublicDesignsMenu implements Runnable {
+    private final Scanner scanner;
+
+    public ScannerPublicDesignsMenu(Scanner scanner) {
+        this.scanner = scanner;
+    }
+
+    public void run() {
+        try {
+            int choice = -2;
+            while (choice != -1) {
+                System.out.println("\n--- Public Designs ---");
+
+                List<AnonymizedDesign> designs = new DesignDao().getAnonymizedDesigns();
+                for (int i = 0; i < designs.size(); i++) {
+                    System.out.println(i + ". " + designs.get(i).nickname());
+                }
+
+                System.out.println("Enter the number to view a design.");
+                System.out.println("Or, enter -1 to go back to home menu.");
+                System.out.print("Enter design number: ");
+                try {
+                    choice = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid input. Please enter a number.");
+                    continue;
+                }
+                if (choice < -1 || choice >= designs.size()) {
+                    System.out.println("Invalid design number. Please try again.");
+                } else if (choice != -1) {
+                    // otherwise, run design view
+                    new ScannerDesignView(scanner, designs.get(choice).designId(), true).run();
+                }
+
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -660,14 +767,14 @@ class ScannerUserDesignsMenu implements Runnable {
             int choice = -2;
             while (choice != -1) {
                 System.out.println("\n--- My Designs ---");
-                System.out.println("Enter the number to view/edit/delete a design.");
-                System.out.println("Or, enter -1 to go back to home menu.");
 
                 List<Design> designs = new DesignDao().getUserDesigns(userId);
                 for (int i = 0; i < designs.size(); i++) {
                     System.out.println(i + ". " + designs.get(i).nickname());
                 }
 
+                System.out.println("Enter the number to view/edit/delete a design.");
+                System.out.println("Or, enter -1 to go back to home menu.");
                 System.out.print("Enter design number: ");
                 try {
                     choice = Integer.parseInt(scanner.nextLine());
@@ -679,7 +786,7 @@ class ScannerUserDesignsMenu implements Runnable {
                     System.out.println("Invalid design number. Please try again.");
                 } else if (choice != -1) {
                     // otherwise, run design view
-                    new ScannerDesignView(scanner, designs.get(choice).designId()).run();
+                    new ScannerDesignView(scanner, designs.get(choice).designId(), false).run();
                 }
 
             }
@@ -732,7 +839,6 @@ class ScannerCreateDesignMenu implements Runnable {
 }
 
 class ScannerHomeMenu implements Runnable {
-
     private final Scanner scanner;
     private long userId = -1;
 
@@ -761,15 +867,14 @@ class ScannerHomeMenu implements Runnable {
                     new ScannerUserDesignsMenu(scanner, userId).run();
                     break;
                 case "2":
-                    // runPublicDesignsMenu();
-                    // TODO
+                    new ScannerPublicDesignsMenu(scanner).run();
 
-                    System.out.println("TODO");
                     break;
                 case "3":
                     new ScannerCreateDesignMenu(scanner, userId).run();
                     break;
                 case "4":
+                    // TODO
                     // runPartViewMenu();
                     System.out.println("TODO");
                     break;
