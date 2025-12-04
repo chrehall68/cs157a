@@ -11,6 +11,7 @@ import java.util.List;
 import org.example.Db;
 import org.example.model.AnonymizedDesign;
 import org.example.model.Design;
+import org.example.model.DesignVendorSells;
 import org.example.model.Tag;
 import org.example.model.parts.CPU;
 import org.example.model.parts.Cooler;
@@ -276,6 +277,32 @@ public class DesignDao {
             return new Parts(cpus, gpus, rams, motherboards, coolers, psus, storages);
         } catch (Exception exception) {
             throw exception;
+        }
+    }
+
+    public List<DesignVendorSells> getDesignVendorSells(int designId) throws Exception {
+        try (
+                Connection c = Db.get();
+                PreparedStatement s = c.prepareStatement(
+                        """
+                                SELECT dp.manufacturer, dp.manufacturer_part_id,
+                                       v.name AS vendor, v.website_link, s.inventory,
+                                       s.product_link, s.price
+                                FROM DesignPart dp
+                                INNER JOIN Sells s ON s.manufacturer = dp.manufacturer
+                                AND s.manufacturer_part_id = dp.manufacturer_part_id
+                                INNER JOIN Vendor v ON v.vendor_id = s.vendor_id
+                                WHERE dp.design_id = ?
+                                ORDER BY dp.manufacturer, dp.manufacturer_part_id, s.price;
+                                """)) {
+            s.setInt(1, designId);
+            ResultSet rs = s.executeQuery();
+            List<DesignVendorSells> designVendorSells = new ArrayList<>();
+            while (rs.next()) {
+                designVendorSells.add(new DesignVendorSells(rs.getString(1), rs.getString(2), rs.getString(3),
+                        rs.getString(4), rs.getInt(5), rs.getString(6), rs.getBigDecimal(7)));
+            }
+            return designVendorSells;
         }
     }
 

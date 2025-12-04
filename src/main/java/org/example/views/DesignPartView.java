@@ -80,7 +80,9 @@ class DesignPartView extends View {
                     } catch (Exception e) {
                         MessageDialog.showMessageDialog(textGUI, "Error", e.getMessage());
                     }
-                }, parent).getComponent())));
+                }, this).getComponent())));
+        leftPanel.addComponent(new Button("Vendors", () -> window.setComponent(
+                new DesignVendorSellsView(window, textGUI, designId, this).getComponent())));
         Panel infoPanel = new Panel();
         leftPanel.addComponent(infoPanel);
         result.addComponent(leftPanel);
