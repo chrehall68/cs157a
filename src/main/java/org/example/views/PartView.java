@@ -9,6 +9,7 @@ import org.example.model.parts.Cooler;
 import org.example.model.parts.GPU;
 import org.example.model.parts.Motherboard;
 import org.example.model.parts.PSU;
+import org.example.model.parts.RAM;
 import org.example.model.parts.Storage;
 
 import com.googlecode.lanterna.gui2.ActionListBox;
@@ -82,6 +83,12 @@ public class PartView extends View {
                 for (GPU gpu : gpus) {
                     parts.addItem(gpu.partId().toString(),
                             () -> fn.accept(gpu.partId().manufacturer(), gpu.partId().partId()));
+                }
+            } else if (partType.equals("RAM")) {
+                List<RAM> rams = new PartDao().getRAMs();
+                for (RAM ram : rams) {
+                    parts.addItem(ram.partId().toString(),
+                            () -> fn.accept(ram.partId().manufacturer(), ram.partId().partId()));
                 }
             } else if (partType.equals("Motherboard")) {
                 List<Motherboard> motherboards = new PartDao().getMotherboards();
