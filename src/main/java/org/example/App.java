@@ -48,6 +48,10 @@ public class App {
             Scanner scanner = new Scanner(System.in);
             new ScannerApp(scanner).run();
             scanner.close();
+
+            // added this bc it was taking a really long time to close
+            // and then outputting a warning, which said to make sure to
+            // shutdown this worker
             AbandonedConnectionCleanupThread.checkedShutdown();
         }
     }

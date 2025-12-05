@@ -596,24 +596,16 @@ class ScannerTagView implements Runnable {
                         System.out.println("Invalid tag number.");
                     }
                 } else if (option == 2) {
-                    System.out.print("Enter the text of the tag to create: ");
+                    System.out.print("Enter the text of the tag to create and add: ");
                     String tagText = scanner.nextLine();
-                    try {
-                        boolean success = new TagDao().createTag(tagText);
-                        if (success) {
-                            System.out.println("Tag '" + tagText + "' created successfully.");
-                        } else {
-                            System.out.println("Failed to create tag.");
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Error creating tag: " + e.getMessage());
-                    }
 
-                    // then add the tag to the design
                     try {
-                        Tag createdTag = new TagDao().getTag(tagText);
-                        new DesignDao().addTag(designId, createdTag.tagId());
-                        System.out.println("Tag '" + createdTag.tagText() + "' added to design.");
+                        boolean success = new TagDao().createAndAddTag(tagText, designId);
+                        if (success) {
+                            System.out.println("Tag '" + tagText + "' added to design.");
+                        } else {
+                            System.out.println("Failed to add tag to design");
+                        }
                     } catch (Exception e) {
                         System.out.println("Error adding tag to design: " + e.getMessage());
                     }
