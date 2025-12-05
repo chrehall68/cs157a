@@ -124,7 +124,7 @@ class ScannerPartMenu implements Runnable {
             System.out.println("5. View all Coolers");
             System.out.println("6. View all PSUs");
             System.out.println("7. View all Storage");
-            System.out.println("0. Back to Home Menu");
+            System.out.println("8. Back to Home Menu");
             System.out.print("Enter your choice: ");
 
             try {
