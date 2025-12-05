@@ -9,6 +9,7 @@ import java.util.function.BiFunction;
 import java.util.function.IntConsumer;
 
 import org.example.dao.DesignDao;
+import org.example.dao.PartDao;
 import org.example.dao.SocialDao;
 import org.example.dao.TagDao;
 import org.example.dao.UserDao;
@@ -97,6 +98,67 @@ class PartViews {
         System.out.println("  Type: " + storage.type());
         System.out.println("  Sequential Read Speed (MB/s): " + storage.sequentialReadSpeedMbs());
         System.out.println("  Sequential Write Speed (MB/s): " + storage.sequentialWriteSpeedMbs());
+    }
+}
+
+class ScannerPartMenu implements Runnable {
+    private final Scanner scanner;
+
+    public ScannerPartMenu(Scanner scanner) {
+        this.scanner = scanner;
+    }
+
+    @Override
+    public void run() {
+        int choice = -1;
+        while (choice != 8) {
+            System.out.println("\n--- Browse Parts ---");
+            System.out.println("1. View all CPUs");
+            System.out.println("2. View all GPUs");
+            System.out.println("3. View all RAM");
+            System.out.println("4. View all Motherboards");
+            System.out.println("5. View all Coolers");
+            System.out.println("6. View all PSUs");
+            System.out.println("7. View all Storage");
+            System.out.println("0. Back to Home Menu");
+            System.out.print("Enter your choice: ");
+
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+            try {
+
+                if (choice == 1) {
+                    List<CPU> cpus = new PartDao().getCPUs();
+                    cpus.forEach(cpu -> PartViews.CPUView(cpu));
+                } else if (choice == 2) {
+                    List<GPU> gpus = new PartDao().getGPUs();
+                    gpus.forEach(gpu -> PartViews.GPUView(gpu));
+                } else if (choice == 3) {
+                    List<RAM> rams = new PartDao().getRAMs();
+                    rams.forEach(ram -> PartViews.RAMView(ram));
+                } else if (choice == 4) {
+                    List<Motherboard> motherboards = new PartDao().getMotherboards();
+                    motherboards.forEach(mb -> PartViews.MotherboardView(mb));
+                } else if (choice == 5) {
+                    List<Cooler> coolers = new PartDao().getCoolers();
+                    coolers.forEach(cooler -> PartViews.CoolerView(cooler));
+                } else if (choice == 6) {
+                    List<PSU> psus = new PartDao().getPSU();
+                    psus.forEach(psu -> PartViews.PSUView(psu));
+                } else if (choice == 7) {
+                    List<Storage> storages = new PartDao().getStorages();
+                    storages.forEach(storage -> PartViews.StorageView(storage));
+                } else if (choice != 8) {
+                    System.out.println("Invalid choice. Please try again");
+                }
+            } catch (Exception e) {
+                System.out.println("Error fetching parts: " + e.getMessage());
+            }
+        }
     }
 }
 
@@ -304,8 +366,9 @@ class ScannerDesignPartView implements Runnable {
                     System.out.println("No vendors found for this design.");
                 }
                 for (VendorSells vendorSell : vendorSells) {
-                    System.out.println("Vendor: " + vendorSell.vendor() + " selling " + vendorSell.manufacturer() + " "
-                            + vendorSell.manufacturerPartId() + " for $" + vendorSell.price());
+                    System.out.println(
+                            "Vendor: " + vendorSell.vendor() + " selling " + vendorSell.manufacturer() + " "
+                                    + vendorSell.manufacturerPartId() + " for $" + vendorSell.price());
                     System.out.println("  Inventory: " + vendorSell.inventory());
                     System.out.println("  Product Link: " + vendorSell.productLink());
                     System.out.println("  Vendor Website Link: " + vendorSell.websiteLink());
@@ -851,12 +914,11 @@ class ScannerHomeMenu implements Runnable {
                     new ScannerCreateDesignMenu(scanner, userId).run();
                     break;
                 case "4":
-                    // TODO
-                    // runPartViewMenu();
-                    System.out.println("TODO");
+                    new ScannerPartMenu(scanner).run();
                     break;
                 case "5":
                     // runVendorMenu();
+                    // TODO
                     System.out.println("TODO");
                     break;
                 case "6":
@@ -955,179 +1017,6 @@ public class ScannerApp implements Runnable {
     }
 
     /*
-     * private static void runPublicDesignsMenu() {
-     * boolean running = true;
-     * while (running) {
-     * System.out.println("\n--- Public Designs ---");
-     * try {
-     * List<AnonymizedDesign> designs = new DesignDao().getAnonymizedDesigns();
-     * if (designs.isEmpty()) {
-     * System.out.println("No public designs found.");
-     * } else {
-     * for (int i = 0; i < designs.size(); i++) {
-     * AnonymizedDesign design = designs.get(i);
-     * System.out.println((i + 1) + ". " + design.nickname() + " by " +
-     * design.userName() + " (ID: "
-     * + design.designId() + ")");
-     * }
-     * }
-     * System.out.println("0. Back to Home Menu");
-     * System.out.print("Enter design number to view details, or 0 to go back: ");
-     * String choice = scanner.nextLine();
-     * 
-     * if (choice.equals("0")) {
-     * running = false;
-     * } else {
-     * try {
-     * int designIndex = Integer.parseInt(choice) - 1;
-     * if (designIndex >= 0 && designIndex < designs.size()) {
-     * runAnonymizedDesignView(designs.get(designIndex).designId());
-     * } else {
-     * System.out.println("Invalid design number. Please try again.");
-     * }
-     * } catch (NumberFormatException e) {
-     * System.out.println("Invalid input. Please enter a number.");
-     * }
-     * }
-     * } catch (Exception e) {
-     * System.out.println("Error fetching public designs: " + e.getMessage());
-     * running = false;
-     * }
-     * }
-     * }
-     * 
-     * private static void runAnonymizedDesignView(int designId) {
-     * boolean running = true;
-     * while (running) {
-     * try {
-     * AnonymizedDesign design = new DesignDao().getAnonymizedDesign(designId);
-     * if (design == null) {
-     * System.out.println("Design not found.");
-     * return;
-     * }
-     * 
-     * System.out.println("\n--- Public Design Details (ID: " + design.designId() +
-     * ") ---");
-     * System.out.println("Nickname: " + design.nickname());
-     * System.out.println("Description: " + design.description());
-     * System.out.println("Status: " + design.status());
-     * // System.out.println("User: " + design.userName());
-     * System.out.println("Built date: " + design.creationDate());
-     * 
-     * System.out.println("\nActions:");
-     * System.out.println("1. View Parts (Not implemented)"); // TODO
-     * System.out.println("2. View Vendors (Not implemented)"); // TODO
-     * System.out.println("0. Back to Public Designs");
-     * System.out.print("Enter your choice: ");
-     * String choice = scanner.nextLine();
-     * 
-     * switch (choice) {
-     * case "1":
-     * System.out.println("Viewing Parts (Not implemented yet)"); // TODO
-     * break;
-     * case "2":
-     * System.out.println("Viewing Vendors (Not implemented yet)"); // TODO
-     * break;
-     * case "0":
-     * running = false;
-     * break;
-     * default:
-     * System.out.println("Invalid choice. Please try again.");
-     * }
-     * } catch (Exception e) {
-     * System.out.println("Error in public design view: " + e.getMessage());
-     * running = false;
-     * }
-     * }
-     * }
-     * 
-     * 
-     * private static void handleUpdatePartQuantity(int designId) throws
-     * SQLException {
-     * System.out.print("Enter part manufacturer to update: ");
-     * String manufacturer = scanner.nextLine();
-     * System.out.print("Enter manufacturer part ID to update: ");
-     * String manufacturerPartId = scanner.nextLine();
-     * System.out.print("Enter new quantity: ");
-     * int quantity = Integer.parseInt(scanner.nextLine());
-     * 
-     * new DesignDao().updateQuantity(designId, manufacturer, manufacturerPartId,
-     * quantity);
-     * System.out.println("Part quantity updated.");
-     * }
-     * 
-     * private static void runPartViewMenu() {
-     * boolean running = true;
-     * while (running) {
-     * System.out.println("\n--- Browse Parts ---");
-     * System.out.println("1. View all CPUs");
-     * System.out.println("2. View all GPUs");
-     * System.out.println("3. View all RAM");
-     * System.out.println("4. View all Motherboards");
-     * System.out.println("5. View all Coolers");
-     * System.out.println("6. View all PSUs");
-     * System.out.println("7. View all Storage");
-     * System.out.println("0. Back to Home Menu");
-     * System.out.print("Enter your choice: ");
-     * String choice = scanner.nextLine();
-     * 
-     * try {
-     * switch (choice) {
-     * case "1":
-     * List<CPU> cpus = new PartDao().getCPUs();
-     * cpus.forEach(cpu -> System.out.println(cpu.partId().manufacturer() + " "
-     * + cpu.partId().manufacturerPartId() + " (Cores: " + cpu.cores() + ")"));
-     * break;
-     * case "2":
-     * List<GPU> gpus = new PartDao().getGPUs();
-     * gpus.forEach(gpu -> System.out.println(gpu.partId().manufacturer() + " "
-     * + gpu.partId().manufacturerPartId() + " (VRAM: " + gpu.vram() + ")"));
-     * break;
-     * case "3":
-     * List<RAM> rams = new PartDao().getRAMs();
-     * rams.forEach(ram -> System.out.println(ram.partId().manufacturer() + " "
-     * + ram.partId().manufacturerPartId() + " (Capacity: " + ram.capacityGb() +
-     * "GB)"));
-     * break;
-     * case "4":
-     * List<Motherboard> motherboards = new PartDao().getMotherboards();
-     * motherboards.forEach(mb -> System.out.println(mb.partId().manufacturer() +
-     * " "
-     * + mb.partId().manufacturerPartId() + " (Socket: " + mb.socket() + ")"));
-     * break;
-     * case "5":
-     * List<Cooler> coolers = new PartDao().getCoolers();
-     * coolers.forEach(cooler -> System.out.println(cooler.partId().manufacturer() +
-     * " "
-     * + cooler.partId().manufacturerPartId() + " (Type: " + cooler.type() + ")"));
-     * break;
-     * case "6":
-     * List<PSU> psus = new PartDao().getPSUs();
-     * psus.forEach(psu -> System.out.println(psu.partId().manufacturer() + " "
-     * + psu.partId().manufacturerPartId() + " (Wattage: " + psu.wattage() + "W)"));
-     * break;
-     * case "7":
-     * List<Storage> storages = new PartDao().getStorages();
-     * storages.forEach(storage -> System.out
-     * .println(storage.partId().manufacturer() + " " +
-     * storage.partId().manufacturerPartId()
-     * + " (Capacity: " + storage.capacityGb() + "GB)"));
-     * break;
-     * case "0":
-     * running = false;
-     * break;
-     * default:
-     * System.out.println("Invalid choice. Please try again.");
-     * }
-     * } catch (Exception e) {
-     * System.out.println("Error fetching parts: " + e.getMessage());
-     * }
-     * if (!choice.equals("0")) { // Keep menu open after displaying parts
-     * System.out.println("Press Enter to continue...");
-     * scanner.nextLine();
-     * }
-     * }
-     * }
      * 
      * private static void runVendorMenu() {
      * boolean running = true;
