@@ -183,7 +183,7 @@ FOR EACH ROW
 BEGIN
     IF NEW.status = 'built' AND OLD.status != 'built' THEN
         SET NEW.creation_date = CURRENT_DATE();
-    ELSE IF NEW.status != 'built' AND OLD.status = 'built' THEN
+    ELSEIF NEW.status != 'built' AND OLD.status = 'built' THEN
         SET NEW.creation_date = NULL;
     END IF; 
 END //

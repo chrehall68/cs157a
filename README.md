@@ -16,12 +16,20 @@ mysql-connector-j dependency is version 9.5.0.
 
 To run the Java app, you'll need to have a file `app.properties` with the following variables:
 
-- `MYSQL_USERNAME`
-- `MYSQL_PASSWORD`
-- `DB_LOCATION` - ie `127.0.0.1:3306/pcparts`
-- `TUI` - `true` if you want to use the TUI, `false` otherwise
+- `MYSQL_USERNAME` - ie `root`
+- `MYSQL_PASSWORD` - ie `password`
+- `DB_LOCATION` - ie `127.0.0.1:3306/pcparts` (WITHOUT the `mysql://` prefix)
+- `TUI` - `true` if you want to use the TUI. If you don't include
+  this value, or you set it to something else, the app will use a
+  Scanner app instead of a TUI.
 
-Then, assuming you have Maven installed, you can run `mvn clean compile test exec:java` to build and run the Java app.
+Then, you can run the mysql createdb.sql file to set up the database.
+
+```shell
+mysql -u <MYSQL_USERNAME> -p <MYSQL_PASSWORD> < resource/createdb.sql
+```
+
+Then, assuming you have Maven installed, you can run `mvn clean compile exec:java` to build and run the Java app.
 
 ## Running with Docker
 
@@ -31,10 +39,9 @@ The below script both sets up the database and runs the Java app
 in the current terminal.
 
 ```shell
+echo "MYSQL_USERNAME=root\nMYSQL_PASSWORD=password\nDB_LOCATION=cs157a_mysql:3306/pcparts" > app.properties
 docker network create -d bridge cs157a_net
-docker run -d --name cs157a_mysql --network=cs157a_net -e MYSQL_ROOT_PASSWORD=<MYSQL_PASSWORD> -v "$(pwd)/resource/createdb.sql":/docker-entrypoint-initdb.d/createdb.sql mysql
+docker run -d --name cs157a_mysql --network=cs157a_net -e MYSQL_ROOT_PASSWORD=password -v "$(pwd)/resource/createdb.sql":/docker-entrypoint-initdb.d/createdb.sql mysql
 sleep 10
-docker run -it --rm --name pcpart_java -v "$(pwd)":/usr/src/mymaven -w /usr/src/mymaven  --network=cs157a_net maven:3.9-amazoncorretto-17-al2023 mvn clean compile test exec:java
+docker run -it --rm --name pcpart_java -v "$(pwd)":/usr/src/mymaven -w /usr/src/mymaven  --network=cs157a_net maven:3.9-amazoncorretto-17-al2023 mvn clean compile exec:java
 ```
-
-where `<MYSQL_PASSWORD>` is the password you set in `app.properties`>
