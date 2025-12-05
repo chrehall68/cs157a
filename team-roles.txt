@@ -1,0 +1,12 @@
+Roles:
+- Arnav Doshi - daos
+- Eliot Hall - Scanner and TUI logic
+- Joshua Hsieh - transactions and views
+- Kanan Ibadzade - daos
+
+Overall, everything went smoothly. The transactions were less work
+than we anticipated, and (on the other hand) we ended up with more daos and
+Scanner/TUI logic than we anticipated.
+
+If we were to do this project again, we would probably try to better
+distribute the work. 
