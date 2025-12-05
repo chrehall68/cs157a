@@ -1,7 +1,7 @@
 package org.example;
 
+import java.math.BigDecimal;
 import java.sql.Date;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -10,13 +10,17 @@ import java.util.function.IntConsumer;
 
 import org.example.dao.DesignDao;
 import org.example.dao.PartDao;
+import org.example.dao.SellsDao;
 import org.example.dao.SocialDao;
 import org.example.dao.TagDao;
 import org.example.dao.UserDao;
+import org.example.dao.VendorDao;
 import org.example.model.AnonymizedDesign;
 import org.example.model.Design;
+import org.example.model.Sell;
 import org.example.model.Social;
 import org.example.model.Tag;
+import org.example.model.Vendor;
 import org.example.model.VendorSells;
 import org.example.model.parts.CPU;
 import org.example.model.parts.Cooler;
@@ -130,7 +134,6 @@ class ScannerPartMenu implements Runnable {
                 continue;
             }
             try {
-
                 if (choice == 1) {
                     List<CPU> cpus = new PartDao().getCPUs();
                     cpus.forEach(cpu -> PartViews.CPUView(cpu));
@@ -359,7 +362,7 @@ class ScannerDesignPartView implements Runnable {
                 try {
                     vendorSells = new DesignDao().getDesignVendorSells(designId);
                 } catch (Exception e) {
-                    System.out.println(e.getMessage());
+                    System.out.println("Error getting vendor sells: " + e.getMessage());
                     continue;
                 }
                 if (vendorSells.isEmpty()) {
@@ -500,126 +503,79 @@ class ScannerTagView implements Runnable {
 
     @Override
     public void run() {
-        try {
-            int choice = -1;
-            while (choice != 3) {
-                System.out.println("\n--- Tags ---");
+        int choice = -1;
+        while (choice != 3) {
+            System.out.println("\n--- Tags ---");
 
-                List<Tag> designTags = new ArrayList<>();
-                try {
-                    designTags = new DesignDao().getDesignTags(designId);
-                } catch (Exception e) {
-                    System.out.println("Error fetching design tags: " + e.getMessage());
-                    continue;
+            List<Tag> designTags = new ArrayList<>();
+            try {
+                designTags = new DesignDao().getDesignTags(designId);
+            } catch (Exception e) {
+                System.out.println("Error fetching design tags: " + e.getMessage());
+                continue;
+            }
+            System.out.println("Current Tags for this design:");
+            if (designTags.isEmpty()) {
+                System.out.println("No tags found for this design.");
+            } else {
+                for (int i = 0; i < designTags.size(); i++) {
+                    System.out.println(i + ". " + designTags.get(i).tagText());
                 }
-                System.out.println("Current Tags for this design:");
-                if (designTags.isEmpty()) {
-                    System.out.println("No tags found for this design.");
+            }
+
+            System.out.println("Actions:");
+            if (!readonly) {
+                System.out.println("1. Add Tag");
+                System.out.println("2. Delete Tag");
+                System.out.println("3. Back");
+            } else {
+                System.out.println("1. Back");
+            }
+            System.out.print("Enter your choice: ");
+
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+
+            // adjust choice if in readonly mode
+            if (readonly) {
+                if (choice == 1) {
+                    choice = 3;
                 } else {
-                    for (int i = 0; i < designTags.size(); i++) {
-                        System.out.println(i + ". " + designTags.get(i).tagText());
-                    }
+                    choice = -1;
                 }
+            }
 
-                System.out.println("Actions:");
-                if (!readonly) {
-                    System.out.println("1. Add Tag");
-                    System.out.println("2. Delete Tag");
-                    System.out.println("3. Back");
-                } else {
-                    System.out.println("1. Back");
-                }
-                System.out.print("Enter your choice: ");
+            List<Tag> allTags = new ArrayList<>();
+            try {
+                allTags = new TagDao().getTags();
+            } catch (Exception e) {
+                System.out.println("Error fetching all tags: " + e.getMessage());
+                continue;
+            }
 
+            if (choice == 1) {
+                int option = -1;
                 try {
-                    choice = Integer.parseInt(scanner.nextLine());
+                    System.out.print("Enter 1 to add an existing tag or 2 to create a new tag:");
+                    option = Integer.parseInt(scanner.nextLine());
                 } catch (NumberFormatException e) {
                     System.out.println("Invalid input. Please enter a number.");
                     continue;
                 }
-
-                // adjust choice if in readonly mode
-                if (readonly) {
-                    if (choice == 1) {
-                        choice = 3;
-                    } else {
-                        choice = -1;
-                    }
-                }
-
-                List<Tag> allTags = new ArrayList<>();
-                try {
-                    allTags = new TagDao().getTags();
-                } catch (Exception e) {
-                    System.out.println("Error fetching all tags: " + e.getMessage());
-                    continue;
-                }
-
-                if (choice == 1) {
-                    int option = -1;
-                    try {
-                        System.out.print("Enter 1 to add an existing tag or 2 to create a new tag:");
-                        option = Integer.parseInt(scanner.nextLine());
-                    } catch (NumberFormatException e) {
-                        System.out.println("Invalid input. Please enter a number.");
+                if (option == 1) {
+                    if (allTags.isEmpty()) {
+                        System.out.println("No tags available. Please create a new tag instead.");
                         continue;
                     }
-                    if (option == 1) {
-                        if (allTags.isEmpty()) {
-                            System.out.println("No tags available. Please create a new tag instead.");
-                            continue;
-                        }
-                        System.out.println("All Existing Tags:");
-                        for (int i = 0; i < allTags.size(); i++) {
-                            System.out.println(i + ". " + allTags.get(i).tagText());
-                        }
-                        System.out.print("Enter the number of the tag to add:");
-                        int tagIndex = -1;
-                        try {
-                            tagIndex = Integer.parseInt(scanner.nextLine());
-                        } catch (NumberFormatException e) {
-                            System.out.println("Invalid input. Please enter a number.");
-                            continue;
-                        }
-                        if (tagIndex >= 0 && tagIndex < allTags.size()) {
-                            Tag tagToAdd = allTags.get(tagIndex);
-                            new DesignDao().addTag(designId, tagToAdd.tagId());
-                            System.out.println("Tag '" + tagToAdd.tagText() + "' added to design.");
-                        } else {
-                            System.out.println("Invalid tag number.");
-                        }
-                    } else if (option == 2) {
-                        System.out.print("Enter the text of the tag to create: ");
-                        String tagText = scanner.nextLine();
-                        try {
-                            boolean success = new TagDao().createTag(tagText);
-                            if (success) {
-                                System.out.println("Tag '" + tagText + "' created successfully.");
-                            } else {
-                                System.out.println("Failed to create tag.");
-                            }
-                        } catch (Exception e) {
-                            System.out.println("Error creating tag: " + e.getMessage());
-                        }
-
-                        // then add the tag to the design
-                        try {
-                            Tag createdTag = new TagDao().getTag(tagText);
-                            new DesignDao().addTag(designId, createdTag.tagId());
-                            System.out.println("Tag '" + createdTag.tagText() + "' added to design.");
-                        } catch (Exception e) {
-                            System.out.println("Error adding tag to design: " + e.getMessage());
-                        }
+                    System.out.println("All Existing Tags:");
+                    for (int i = 0; i < allTags.size(); i++) {
+                        System.out.println(i + ". " + allTags.get(i).tagText());
                     }
-                } else if (choice == 2) {
-                    if (designTags.isEmpty()) {
-                        System.out.println("No tags.");
-                        continue;
-                    }
-                    for (int i = 0; i < designTags.size(); i++) {
-                        System.out.println(i + ". " + designTags.get(i).tagText());
-                    }
-                    System.out.print("Enter the number of the tag to delete: ");
+                    System.out.print("Enter the number of the tag to add:");
                     int tagIndex = -1;
                     try {
                         tagIndex = Integer.parseInt(scanner.nextLine());
@@ -627,26 +583,72 @@ class ScannerTagView implements Runnable {
                         System.out.println("Invalid input. Please enter a number.");
                         continue;
                     }
-                    if (tagIndex >= 0 && tagIndex < designTags.size()) {
-                        Tag tagToRemove = designTags.get(tagIndex);
+                    if (tagIndex >= 0 && tagIndex < allTags.size()) {
+                        Tag tagToAdd = allTags.get(tagIndex);
                         try {
-                            new DesignDao().deleteTag(designId, tagToRemove.tagId());
+                            new DesignDao().addTag(designId, tagToAdd.tagId());
                         } catch (Exception e) {
-                            System.out.println("Error deleting tag: " + e.getMessage());
+                            System.out.println("Error adding tag to design: " + e.getMessage());
+                            continue;
                         }
-                        System.out.println("Tag '" + tagToRemove.tagText() + "' removed from design.");
+                        System.out.println("Tag '" + tagToAdd.tagText() + "' added to design.");
                     } else {
                         System.out.println("Invalid tag number.");
                     }
-                } else if (choice == 3) {
-                } else {
-                    System.out.println("Invalid choice. Please try again.");
-                }
-            }
-        } catch (
+                } else if (option == 2) {
+                    System.out.print("Enter the text of the tag to create: ");
+                    String tagText = scanner.nextLine();
+                    try {
+                        boolean success = new TagDao().createTag(tagText);
+                        if (success) {
+                            System.out.println("Tag '" + tagText + "' created successfully.");
+                        } else {
+                            System.out.println("Failed to create tag.");
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Error creating tag: " + e.getMessage());
+                    }
 
-        Exception e) {
-            e.printStackTrace();
+                    // then add the tag to the design
+                    try {
+                        Tag createdTag = new TagDao().getTag(tagText);
+                        new DesignDao().addTag(designId, createdTag.tagId());
+                        System.out.println("Tag '" + createdTag.tagText() + "' added to design.");
+                    } catch (Exception e) {
+                        System.out.println("Error adding tag to design: " + e.getMessage());
+                    }
+                }
+            } else if (choice == 2) {
+                if (designTags.isEmpty()) {
+                    System.out.println("No tags.");
+                    continue;
+                }
+                for (int i = 0; i < designTags.size(); i++) {
+                    System.out.println(i + ". " + designTags.get(i).tagText());
+                }
+                System.out.print("Enter the number of the tag to delete: ");
+                int tagIndex = -1;
+                try {
+                    tagIndex = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid input. Please enter a number.");
+                    continue;
+                }
+                if (tagIndex >= 0 && tagIndex < designTags.size()) {
+                    Tag tagToRemove = designTags.get(tagIndex);
+                    try {
+                        new DesignDao().deleteTag(designId, tagToRemove.tagId());
+                    } catch (Exception e) {
+                        System.out.println("Error deleting tag: " + e.getMessage());
+                    }
+                    System.out.println("Tag '" + tagToRemove.tagText() + "' removed from design.");
+                } else {
+                    System.out.println("Invalid tag number.");
+                }
+            } else if (choice == 3) {
+            } else {
+                System.out.println("Invalid choice. Please try again.");
+            }
         }
     }
 }
@@ -663,90 +665,93 @@ class ScannerDesignView implements Runnable {
     }
 
     public void run() {
-        try {
-            int choice = -1;
-            while (choice != 5) {
-                System.out.println("\n--- Design Details (ID: " + designId + ") ---");
-                Design design = new DesignDao().getDesign(designId);
-                System.out.println("Nickname: " + design.nickname());
-                System.out.println("Description: " + design.description());
-                System.out.println("Visibility: " + design.visibility());
-                System.out.println("Status: " + design.status());
-                if (design.status().equals("built")) {
-                    System.out.println("Built date: " + design.creationDate());
-                }
+        int choice = -1;
+        while (choice != 5) {
+            System.out.println("\n--- Design Details (ID: " + designId + ") ---");
+            Design design;
+            try {
 
-                System.out.println("\nActions:");
-                if (!readonly) {
-                    System.out.println("1. Edit");
-                    System.out.println("2. Delete");
-                    System.out.println("3. View Tags");
-                    System.out.println("4. View Parts");
-                    System.out.println("5. Back");
-                } else {
-                    System.out.println("1. View Tags");
-                    System.out.println("2. View Parts");
-                    System.out.println("3. Back");
-                }
+                design = new DesignDao().getDesign(designId);
+            } catch (Exception e) {
+                System.out.println("Error getting design: " + e.getMessage());
+                return;
+            }
+            System.out.println("Nickname: " + design.nickname());
+            System.out.println("Description: " + design.description());
+            System.out.println("Visibility: " + design.visibility());
+            System.out.println("Status: " + design.status());
+            if (design.status().equals("built")) {
+                System.out.println("Built date: " + design.creationDate());
+            }
 
-                System.out.print("Enter your choice: ");
-                choice = Integer.parseInt(scanner.nextLine());
+            System.out.println("\nActions:");
+            if (!readonly) {
+                System.out.println("1. Edit");
+                System.out.println("2. Delete");
+                System.out.println("3. View Tags");
+                System.out.println("4. View Parts");
+                System.out.println("5. Back");
+            } else {
+                System.out.println("1. View Tags");
+                System.out.println("2. View Parts");
+                System.out.println("3. Back");
+            }
 
-                // adjust choice to account for readonly
-                if (readonly) {
-                    if (choice == 1) {
-                        choice = 3;
-                    } else if (choice == 2) {
-                        choice = 4;
-                    } else if (choice == 3) {
-                        choice = 5;
-                    } else {
-                        choice = -1;
-                    }
-                }
+            System.out.print("Enter your choice: ");
+            choice = Integer.parseInt(scanner.nextLine());
 
+            // adjust choice to account for readonly
+            if (readonly) {
                 if (choice == 1) {
-                    System.out.println("Enter the new nickname: ");
-                    String newNickname = scanner.nextLine();
-                    System.out.println("Enter the new description: ");
-                    String newDescription = scanner.nextLine();
-                    System.out.println("Enter the new visibility (public/private): ");
-                    String newVisibility = scanner.nextLine();
-                    System.out.println("Enter the new status (planning/assembling/built): ");
-                    String newStatus = scanner.nextLine();
-                    try {
-                        boolean success = new DesignDao().updateDesign(designId, newNickname, newDescription,
-                                newVisibility, newStatus, design.creationDate());
-                        if (success) {
-                            System.out.println("Design updated.");
-                        } else {
-                            System.out.println("Failed to update design.");
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Error updating design: " + e.getMessage());
-                    }
+                    choice = 3;
                 } else if (choice == 2) {
-                    try {
-                        boolean success = new DesignDao().deleteDesign(designId);
-                        if (success) {
-                            System.out.println("Design deleted.");
-                            break;
-                        } else {
-                            System.out.println("Failed to delete design.");
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Error deleting design: " + e.getMessage());
-                    }
+                    choice = 4;
                 } else if (choice == 3) {
-                    new ScannerTagView(scanner, designId, readonly).run();
-                } else if (choice == 4) {
-                    new ScannerDesignPartView(scanner, designId, readonly).run();
+                    choice = 5;
                 } else {
-                    break; // go back to previous
+                    choice = -1;
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+
+            if (choice == 1) {
+                System.out.println("Enter the new nickname: ");
+                String newNickname = scanner.nextLine();
+                System.out.println("Enter the new description: ");
+                String newDescription = scanner.nextLine();
+                System.out.println("Enter the new visibility (public/private): ");
+                String newVisibility = scanner.nextLine();
+                System.out.println("Enter the new status (planning/assembling/built): ");
+                String newStatus = scanner.nextLine();
+                try {
+                    boolean success = new DesignDao().updateDesign(designId, newNickname, newDescription,
+                            newVisibility, newStatus, design.creationDate());
+                    if (success) {
+                        System.out.println("Design updated.");
+                    } else {
+                        System.out.println("Failed to update design.");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Error updating design: " + e.getMessage());
+                }
+            } else if (choice == 2) {
+                try {
+                    boolean success = new DesignDao().deleteDesign(designId);
+                    if (success) {
+                        System.out.println("Design deleted.");
+                        break;
+                    } else {
+                        System.out.println("Failed to delete design.");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Error deleting design: " + e.getMessage());
+                }
+            } else if (choice == 3) {
+                new ScannerTagView(scanner, designId, readonly).run();
+            } else if (choice == 4) {
+                new ScannerDesignPartView(scanner, designId, readonly).run();
+            } else {
+                break; // go back to previous
+            }
         }
     }
 }
@@ -759,36 +764,36 @@ class ScannerPublicDesignsMenu implements Runnable {
     }
 
     public void run() {
-        try {
-            int choice = -2;
-            while (choice != -1) {
-                System.out.println("\n--- Public Designs ---");
+        int choice = -2;
+        while (choice != -1) {
+            System.out.println("\n--- Public Designs ---");
 
-                List<AnonymizedDesign> designs = new DesignDao().getAnonymizedDesigns();
-                for (int i = 0; i < designs.size(); i++) {
-                    System.out.println(i + ". " + designs.get(i).nickname());
-                }
-
-                System.out.println("Enter the number to view a design.");
-                System.out.println("Or, enter -1 to go back to home menu.");
-                System.out.print("Enter design number: ");
-                try {
-                    choice = Integer.parseInt(scanner.nextLine());
-                } catch (NumberFormatException e) {
-                    System.out.println("Invalid input. Please enter a number.");
-                    continue;
-                }
-                if (choice < -1 || choice >= designs.size()) {
-                    System.out.println("Invalid design number. Please try again.");
-                } else if (choice != -1) {
-                    // otherwise, run design view
-                    new ScannerDesignView(scanner, designs.get(choice).designId(), true).run();
-                }
-
+            List<AnonymizedDesign> designs = new ArrayList<>();
+            try {
+                designs = new DesignDao().getAnonymizedDesigns();
+            } catch (Exception e) {
+                System.out.println("Error getting designs: " + e.getMessage());
+                return;
+            }
+            for (int i = 0; i < designs.size(); i++) {
+                System.out.println(i + ". " + designs.get(i).nickname());
             }
 
-        } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Enter the number to view a design.");
+            System.out.println("Or, enter -1 to go back to home menu.");
+            System.out.print("Enter design number: ");
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+            if (choice < -1 || choice >= designs.size()) {
+                System.out.println("Invalid design number. Please try again.");
+            } else if (choice != -1) {
+                // otherwise, run design view
+                new ScannerDesignView(scanner, designs.get(choice).designId(), true).run();
+            }
         }
     }
 }
@@ -803,36 +808,36 @@ class ScannerUserDesignsMenu implements Runnable {
     }
 
     public void run() {
-        try {
-            int choice = -2;
-            while (choice != -1) {
-                System.out.println("\n--- My Designs ---");
+        int choice = -2;
+        while (choice != -1) {
+            System.out.println("\n--- My Designs ---");
 
-                List<Design> designs = new DesignDao().getUserDesigns(userId);
-                for (int i = 0; i < designs.size(); i++) {
-                    System.out.println(i + ". " + designs.get(i).nickname());
-                }
-
-                System.out.println("Enter the number to view/edit/delete a design.");
-                System.out.println("Or, enter -1 to go back to home menu.");
-                System.out.print("Enter design number: ");
-                try {
-                    choice = Integer.parseInt(scanner.nextLine());
-                } catch (NumberFormatException e) {
-                    System.out.println("Invalid input. Please enter a number.");
-                    continue;
-                }
-                if (choice < -1 || choice >= designs.size()) {
-                    System.out.println("Invalid design number. Please try again.");
-                } else if (choice != -1) {
-                    // otherwise, run design view
-                    new ScannerDesignView(scanner, designs.get(choice).designId(), false).run();
-                }
-
+            List<Design> designs;
+            try {
+                designs = new DesignDao().getUserDesigns(userId);
+            } catch (Exception e) {
+                System.out.println("Error getting designs: " + e.getMessage());
+                return;
+            }
+            for (int i = 0; i < designs.size(); i++) {
+                System.out.println(i + ". " + designs.get(i).nickname());
             }
 
-        } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Enter the number to view/edit/delete a design.");
+            System.out.println("Or, enter -1 to go back to home menu.");
+            System.out.print("Enter design number: ");
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+            if (choice < -1 || choice >= designs.size()) {
+                System.out.println("Invalid design number. Please try again.");
+            } else if (choice != -1) {
+                // otherwise, run design view
+                new ScannerDesignView(scanner, designs.get(choice).designId(), false).run();
+            }
         }
     }
 }
@@ -917,9 +922,7 @@ class ScannerHomeMenu implements Runnable {
                     new ScannerPartMenu(scanner).run();
                     break;
                 case "5":
-                    // runVendorMenu();
-                    // TODO
-                    System.out.println("TODO");
+                    new ScannerVendorMenu(scanner, userId).run();
                     break;
                 case "6":
                     new ScannerSocialView(scanner, userId).run();
@@ -930,6 +933,268 @@ class ScannerHomeMenu implements Runnable {
                     break;
                 default:
                     System.out.println("Invalid choice. Please try again.");
+            }
+        }
+    }
+}
+
+class ScannerVendorView implements Runnable {
+    private final Scanner scanner;
+    private final long vendorId;
+
+    public ScannerVendorView(Scanner scanner, long vendorId) {
+        this.scanner = scanner;
+        this.vendorId = vendorId;
+    }
+
+    @Override
+    public void run() {
+        int choice = -1;
+        while (choice != 5) {
+            Vendor vendor;
+            try {
+                vendor = new VendorDao().getVendor((int) vendorId);
+            } catch (Exception e) {
+                System.out.println("Error getting vendor: " + e.getMessage());
+                return;
+            }
+            if (vendor == null) {
+                System.out.println("Vendor not found.");
+                return;
+            }
+            System.out.println("\n--- Vendor ---");
+            System.out.println("Name: " + vendor.name());
+            System.out.println("Website: " + vendor.websiteLink());
+            System.out.println("Products: ");
+
+            List<Sell> sells;
+            try {
+                sells = new SellsDao().getSells(vendorId);
+            } catch (Exception e) {
+                System.out.println("Error getting sells: " + e.getMessage());
+                return;
+            }
+            System.out.println("Sells: ");
+            for (int i = 0; i < sells.size(); i++) {
+                Sell sell = sells.get(i);
+                System.out.println("  " + i + ". Part: " + sell.manufacturer() + " " + sell.manufacturerPartId());
+                System.out.println("    Inventory: " + sell.inventory());
+                System.out.println("    Price: $" + sell.price());
+                System.out.println("    Product Link: " + sell.productLink());
+            }
+
+            System.out.println("\nActions:");
+            System.out.println("1. Edit Vendor Website");
+            System.out.println("2. Sell New Part");
+            System.out.println("3. Edit Existing Sale");
+            System.out.println("4. Delete Existing Sale");
+            System.out.println("5. Back");
+
+            System.out.println("Enter your choice: ");
+
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid choice. Please try again.");
+                continue;
+            }
+            if (choice == 1) {
+                System.out.println("Enter new website link: ");
+                String link = scanner.nextLine();
+                try {
+                    boolean success = new VendorDao().update((int) vendorId, link);
+                    if (success) {
+                        System.out.println("Website link updated successfully!");
+                    } else {
+                        System.out.println("Failed to update website link.");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Error updating website link: " + e.getMessage());
+                }
+            } else if (choice == 2) {
+                System.out.println("Enter manufacturer: ");
+                String manufacturer = scanner.nextLine();
+                System.out.println("Enter manufacturer part ID: ");
+                String manufacturerPartId = scanner.nextLine();
+
+                System.out.println("Enter inventory: ");
+                int inventory;
+                try {
+                    inventory = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid inventory. Please try again.");
+                    continue;
+                }
+                if (inventory < 0) { // negative inventory disallowed
+                    System.out.println(
+                            "Invalid inventory. Please enter a nonnegative number.");
+                    continue;
+                }
+
+                System.out.println("Enter price: ");
+                double price;
+                try {
+                    price = Double.parseDouble(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid price. Please try again.");
+                    continue;
+                }
+                BigDecimal priceBigDecimal = BigDecimal.valueOf(price);
+                if (price < 0 || price > 1e8) { // either negative or too many digits before decimal point
+                    System.out.println(
+                            "Invalid price. Please enter a nonnegative number with up to 7 digits before the decimal point.");
+                }
+
+                System.out.println("Enter product link: ");
+                String productLink = scanner.nextLine();
+
+                try {
+                    boolean success = new SellsDao().createNewPartAndSell(
+                            new Sell((int) vendorId, manufacturer, manufacturerPartId, inventory, productLink,
+                                    priceBigDecimal));
+                    if (success) {
+                        System.out.println("Successfully added sale.");
+                    } else {
+                        System.out.println("Failed to sell part.");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Error selling part: " + e.getMessage());
+                }
+            } else if (choice == 3) {
+                System.out.println("Enter number of part to edit: ");
+                int sellNum;
+                try {
+                    sellNum = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid number. Please try again.");
+                    continue;
+                }
+                if (sellNum < 0 || sellNum >= sells.size()) {
+                    System.out.println(
+                            "Invalid selection. Please enter a number between 0 and " + (sells.size() - 1) + ".");
+                    continue;
+                }
+                // otherwise, edit the sell (ask for new inventory, price, and product link)
+                Sell sell = sells.get(sellNum);
+                System.out.println("Enter new product link: ");
+                String productLink = scanner.nextLine();
+
+                System.out.println("Enter new inventory: ");
+                int inventory;
+                try {
+                    inventory = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid inventory. Please try again.");
+                    continue;
+                }
+                if (inventory < 0) { // negative inventory disallowed
+                    System.out.println(
+                            "Invalid inventory. Please enter a nonnegative number.");
+                    continue;
+                }
+
+                System.out.println("Enter new price: ");
+                double price;
+                try {
+                    price = Double.parseDouble(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid price. Please try again.");
+                    continue;
+                }
+                BigDecimal priceBigDecimal = BigDecimal.valueOf(price);
+                if (price < 0 || price > 1e8) { // either negative or too many digits before decimal point
+                    System.out.println(
+                            "Invalid price. Please enter a nonnegative number with up to 7 digits before the decimal point.");
+                    continue;
+                }
+
+                try {
+                    Sell toUpdate = new Sell(sell.vendorId(), sell.manufacturer(), sell.manufacturerPartId(), inventory,
+                            productLink, priceBigDecimal);
+                    boolean success = new SellsDao().update(toUpdate);
+                    if (success) {
+                        System.out.println("Successfully updated sell.");
+                    } else {
+                        System.out.println("Failed to update sell.");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Error updating sell: " + e.getMessage());
+                }
+            } else if (choice == 4) {
+                System.out.println("Enter number of part to delete: ");
+                int sellNum;
+                try {
+                    sellNum = Integer.parseInt(scanner.nextLine());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid number. Please try again.");
+                    continue;
+                }
+                if (sellNum < 0 || sellNum >= sells.size()) {
+                    System.out.println(
+                            "Invalid selection. Please enter a number between 0 and " + (sells.size() - 1) + ".");
+                    continue;
+                }
+                try {
+                    Sell toDelete = sells.get(sellNum);
+                    boolean success = new SellsDao().delete(toDelete.vendorId(), toDelete.manufacturer(),
+                            toDelete.manufacturerPartId());
+                    if (success) {
+                        System.out.println("Successfully deleted sell.");
+                    } else {
+                        System.out.println("Failed to delete sell.");
+                    }
+                } catch (Exception e) {
+                    System.out.println("Error deleting sell: " + e.getMessage());
+                }
+            } else if (choice != 5) {
+                System.out.println("Invalid selection. Please try again.");
+            }
+        }
+    }
+}
+
+class ScannerVendorMenu implements Runnable {
+    private final Scanner scanner;
+    private final long userId;
+
+    public ScannerVendorMenu(Scanner scanner, long userId) {
+        this.scanner = scanner;
+        this.userId = userId;
+    }
+
+    @Override
+    public void run() {
+        int choice = -2;
+        while (choice != -1) {
+            List<Vendor> vendors;
+            try {
+                vendors = new VendorDao().getVendors(userId);
+            } catch (Exception e) {
+                System.out.println("Error getting vendors: " + e.getMessage());
+                return;
+            }
+            if (vendors.size() == 0) {
+                System.out.println("You are not a vendor manager.");
+                return;
+            }
+            // otherwise, the user is a vendor manager
+            System.out.println("\n--- Your Vendors ---");
+            for (int i = 0; i < vendors.size(); i++) {
+                System.out.println(i + ". " + vendors.get(i).name());
+            }
+            System.out.println("Enter the number of a vendor to manage it");
+            System.out.println("Or, enter -1 to go back to home menu.");
+            System.out.print("Enter vendor number: ");
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+            if (choice < -1 || choice >= vendors.size()) {
+                System.out.println("Invalid vendor number. Please try again.");
+            } else if (choice != -1) {
+                new ScannerVendorView(scanner, vendors.get(choice).vendorId()).run();
             }
         }
     }
@@ -987,7 +1252,7 @@ class ScannerLoginMenu implements Runnable {
             } else {
                 System.out.println("Invalid credentials. Username/password combination not found.");
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.out.println("Database error during login: " + e.getMessage());
         }
     }
@@ -1002,62 +1267,20 @@ class ScannerLoginMenu implements Runnable {
             long userId = new UserDao().createUser(username, password, false); // Assuming not admin for console app
             currentUserId = userId;
             System.out.println("User '" + username + "' created successfully and logged in.");
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.out.println("Error creating user: " + e.getMessage());
         }
     }
 }
 
 public class ScannerApp implements Runnable {
+    private final Scanner scanner;
 
-    private Scanner scanner = new Scanner(System.in);
+    public ScannerApp(Scanner scanner) {
+        this.scanner = scanner;
+    }
 
     public void run() {
         new ScannerLoginMenu(scanner).run();
     }
-
-    /*
-     * 
-     * private static void runVendorMenu() {
-     * boolean running = true;
-     * while (running) {
-     * System.out.println("\n--- Manage Vendors/Parts ---");
-     * System.out.println("1. View All Vendors");
-     * System.out.println("2. View Vendor Sells for a Design (Not Implemented)"); //
-     * TODO
-     * System.out.println("0. Back to Home Menu");
-     * System.out.print("Enter your choice: ");
-     * String choice = scanner.nextLine();
-     * 
-     * switch (choice) {
-     * case "1":
-     * try {
-     * List<Vendor> vendors = new VendorDao().getVendors();
-     * if (vendors.isEmpty()) {
-     * System.out.println("No vendors found.");
-     * } else {
-     * vendors.forEach(vendor -> System.out.println("ID: " + vendor.vendorId() +
-     * ", Name: "
-     * + vendor.name() + ", Website: " + vendor.websiteLink()));
-     * }
-     * } catch (Exception e) {
-     * System.out.println("Error fetching vendors: " + e.getMessage());
-     * }
-     * System.out.println("Press Enter to continue...");
-     * scanner.nextLine();
-     * break;
-     * case "2":
-     * System.out.println("Viewing Vendor Sells for a Design (Not Implemented Yet)"
-     * ); // TODO
-     * break;
-     * case "0":
-     * running = false;
-     * break;
-     * default:
-     * System.out.println("Invalid choice. Please try again.");
-     * }
-     * }
-     * }
-     */
-
 }

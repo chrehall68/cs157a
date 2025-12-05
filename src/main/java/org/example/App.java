@@ -3,6 +3,7 @@ package org.example;
 import java.io.FileInputStream;
 import java.util.List;
 import java.util.Properties;
+import java.util.Scanner;
 
 import org.example.views.LoginMenu;
 
@@ -17,6 +18,7 @@ import com.googlecode.lanterna.screen.Screen;
 import com.googlecode.lanterna.screen.TerminalScreen;
 import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
 import com.googlecode.lanterna.terminal.Terminal;
+import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 
 public class App {
     public static void main(String[] args) throws Exception {
@@ -31,23 +33,22 @@ public class App {
             System.exit(1);
         }
         if (properties.containsKey("TUI") && properties.getProperty("TUI").toLowerCase().equals("true")) {
-
-            // Setup terminal and screen layers
             Terminal terminal = new DefaultTerminalFactory().createHeadlessTerminal();
             Screen screen = new TerminalScreen(terminal);
             screen.startScreen();
 
-            // Create window to hold the panel
             BasicWindow window = new BasicWindow();
             window.setHints(List.of(Window.Hint.CENTERED));
 
-            // Create gui and start gui
             MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(),
                     new EmptySpace(TextColor.ANSI.BLUE));
             window.setComponent(new LoginMenu(window, gui).getComponent());
             gui.addWindowAndWait(window);
         } else {
-            new ScannerApp().run();
+            Scanner scanner = new Scanner(System.in);
+            new ScannerApp(scanner).run();
+            scanner.close();
+            AbandonedConnectionCleanupThread.checkedShutdown();
         }
     }
 }

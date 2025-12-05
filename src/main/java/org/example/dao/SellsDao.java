@@ -13,7 +13,7 @@ import org.example.model.Sell;
 public class SellsDao {
 
     // CREATE (just a Sells row; assumes Part already exists)
-    public boolean create(Sell s) {
+    public boolean create(Sell s) throws Exception {
         String sql = "INSERT INTO `Sells` (vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price) "
                 +
                 "VALUES (?, ?, ?, ?, ?, ?)";
@@ -29,14 +29,11 @@ public class SellsDao {
 
             int rows = ps.executeUpdate();
             return rows == 1;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
         }
     }
 
     // READ (find row by its composite PK)
-    public Sell get(int vendorId, String manufacturer, String partId) {
+    public Sell get(int vendorId, String manufacturer, String partId) throws Exception {
         String sql = "SELECT vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price " +
                 "FROM `Sells` " +
                 "WHERE vendor_id = ? AND manufacturer = ? AND manufacturer_part_id = ?";
@@ -62,14 +59,11 @@ public class SellsDao {
                 return s;
             }
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         }
     }
 
     // READ ALL
-    public List<Sell> getAll() {
+    public List<Sell> getAll() throws Exception {
         String sql = "SELECT vendor_id, manufacturer, manufacturer_part_id, inventory, product_link, price " +
                 "FROM `Sells`";
 
@@ -89,9 +83,6 @@ public class SellsDao {
                         rs.getBigDecimal("price"));
                 result.add(s);
             }
-
-        } catch (Exception e) {
-            e.printStackTrace();
         }
 
         return result;
@@ -116,7 +107,7 @@ public class SellsDao {
     // UPDATE (by composite PK)
     // Note: we treat vendor_id, manufacturer, manufacturer_part_id as immutable
     // and only update inventory, product_link, price.
-    public boolean update(Sell s) {
+    public boolean update(Sell s) throws Exception {
         String sql = "UPDATE `Sells` " +
                 "SET inventory = ?, product_link = ?, price = ? " +
                 "WHERE vendor_id = ? AND manufacturer = ? AND manufacturer_part_id = ?";
@@ -134,14 +125,11 @@ public class SellsDao {
             int rows = ps.executeUpdate();
             return rows == 1;
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
         }
     }
 
     // DELETE (by PK)
-    public boolean delete(int vendorId, String manufacturer, String partId) {
+    public boolean delete(int vendorId, String manufacturer, String partId) throws Exception {
         String sql = "DELETE FROM `Sells` WHERE vendor_id=? AND manufacturer=? AND manufacturer_part_id=?";
         try (Connection c = Db.get();
                 PreparedStatement ps = c.prepareStatement(sql)) {
@@ -152,9 +140,6 @@ public class SellsDao {
 
             int rows = ps.executeUpdate();
             return rows == 1;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
         }
     }
 
