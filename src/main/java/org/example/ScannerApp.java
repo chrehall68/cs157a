@@ -142,11 +142,9 @@ class ScannerDesignPartView implements Runnable {
                     && parts.motherboards().isEmpty()
                     && parts.coolers().isEmpty() && parts.psus().isEmpty() && parts.storage().isEmpty()) {
                 System.out.println("No parts in this design.");
-                return;
-            }
-            System.out.println("Current Parts:");
-            int i = 0;
-            if (!parts.cpus().isEmpty()) {
+            } else {
+                System.out.println("Current Parts:");
+                int i = 0;
                 for (PartInfo<CPU> part : parts.cpus()) {
                     System.out
                             .println("    " + i++ + ". " + part.getPart().partId() + " (Qty: " + part.getQuantity()
@@ -155,8 +153,6 @@ class ScannerDesignPartView implements Runnable {
                     updateConsumers.add(updateConsumer.apply(part.getPart().partId().manufacturer(),
                             part.getPart().partId().partId()));
                 }
-            }
-            if (!parts.gpus().isEmpty()) {
                 for (PartInfo<GPU> part : parts.gpus()) {
                     System.out
                             .println("    " + i++ + ". " + part.getPart().partId() + " (Qty: " + part.getQuantity()
@@ -165,8 +161,6 @@ class ScannerDesignPartView implements Runnable {
                     updateConsumers.add(updateConsumer.apply(part.getPart().partId().manufacturer(),
                             part.getPart().partId().partId()));
                 }
-            }
-            if (!parts.rams().isEmpty()) {
                 for (PartInfo<RAM> part : parts.rams()) {
                     System.out
                             .println("    " + i++ + ". " + part.getPart().partId() + " (Qty: " + part.getQuantity()
@@ -175,8 +169,6 @@ class ScannerDesignPartView implements Runnable {
                     updateConsumers.add(updateConsumer.apply(part.getPart().partId().manufacturer(),
                             part.getPart().partId().partId()));
                 }
-            }
-            if (!parts.motherboards().isEmpty()) {
                 for (PartInfo<Motherboard> part : parts.motherboards()) {
                     System.out
                             .println("    " + i++ + ". " + part.getPart().partId() + " (Qty: " + part.getQuantity()
@@ -185,8 +177,6 @@ class ScannerDesignPartView implements Runnable {
                     updateConsumers.add(updateConsumer.apply(part.getPart().partId().manufacturer(),
                             part.getPart().partId().partId()));
                 }
-            }
-            if (!parts.coolers().isEmpty()) {
                 for (PartInfo<Cooler> part : parts.coolers()) {
                     System.out
                             .println("    " + i++ + ". " + part.getPart().partId() + " (Qty: " + part.getQuantity()
@@ -195,8 +185,6 @@ class ScannerDesignPartView implements Runnable {
                     updateConsumers.add(updateConsumer.apply(part.getPart().partId().manufacturer(),
                             part.getPart().partId().partId()));
                 }
-            }
-            if (!parts.psus().isEmpty()) {
                 for (PartInfo<PSU> part : parts.psus()) {
                     System.out
                             .println("    " + i++ + ". " + part.getPart().partId() + " (Qty: " + part.getQuantity()
@@ -205,8 +193,6 @@ class ScannerDesignPartView implements Runnable {
                     updateConsumers.add(updateConsumer.apply(part.getPart().partId().manufacturer(),
                             part.getPart().partId().partId()));
                 }
-            }
-            if (!parts.storage().isEmpty()) {
                 for (PartInfo<Storage> part : parts.storage()) {
                     System.out
                             .println("    " + i++ + ". " + part.getPart().partId() + " (Qty: " + part.getQuantity()
@@ -343,13 +329,30 @@ class ScannerSocialView implements Runnable {
 
     public void run() {
         int choice = -1;
-        while (choice != 5) {
+        while (choice != 4) {
             System.out.println("\n--- Socials ---");
-            System.out.println("1. View All Socials");
-            System.out.println("2. Add Social");
-            System.out.println("3. Delete Social");
-            System.out.println("4. Update Social");
-            System.out.println("5. Back");
+            List<Social> socials = new ArrayList<>();
+            try {
+                socials = new SocialDao().getSocials(userId);
+                if (socials.isEmpty()) {
+                    System.out.println("No socials found for your user.");
+                } else {
+                    for (int i = 0; i < socials.size(); i++) {
+                        Social social = socials.get(i);
+                        System.out.println(
+                                "  " + i + ". Link: " + social.link() + ", Description: " + social.description());
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Error fetching socials: " + e.getMessage());
+                return;
+            }
+
+            System.out.println("\nActions:");
+            System.out.println("1. Add Social");
+            System.out.println("2. Delete Social");
+            System.out.println("3. Update Social");
+            System.out.println("4. Back");
             System.out.print("Enter your choice: ");
             try {
                 choice = Integer.parseInt(scanner.nextLine());
@@ -358,91 +361,64 @@ class ScannerSocialView implements Runnable {
                 continue;
             }
 
-            switch (choice) {
-                case 1:
-                    try {
-                        List<Social> socials = new SocialDao().getSocials(userId);
-                        if (socials.isEmpty()) {
-                            System.out.println("No socials found for your user.");
+            if (choice == 1) {
+                System.out.print("Enter link: ");
+                String link = scanner.nextLine();
+                System.out.print("Enter description: ");
+                String description = scanner.nextLine();
+                try {
+                    new SocialDao().addSocial(userId, link, description);
+                    System.out.println("Social added.");
+                } catch (Exception e) {
+                    System.out.println("Error adding social: " + e.getMessage());
+                }
+            } else if (choice == 2) {
+                try {
+                    if (socials.isEmpty()) {
+                        System.out.println("No socials to delete.");
+                    } else {
+                        System.out.print("Enter the number of the social to delete: ");
+                        int socialIndex = Integer.parseInt(scanner.nextLine());
+                        if (socialIndex >= 0 && socialIndex < socials.size()) {
+                            Social socialToDelete = socials.get(socialIndex);
+                            new SocialDao().deleteSocial(userId, socialToDelete.link());
+                            System.out.println("Social deleted.");
                         } else {
-                            socials.forEach(social -> System.out
-                                    .println("Link: " + social.link() + ", Description: " + social.description()));
+                            System.out.println("Invalid social number.");
                         }
-                    } catch (Exception e) {
-                        System.out.println("Error fetching socials: " + e.getMessage());
                     }
-                    break;
-                case 2:
-                    System.out.print("Enter link: ");
-                    String link = scanner.nextLine();
-                    System.out.print("Enter description: ");
-                    String description = scanner.nextLine();
-                    try {
-                        new SocialDao().addSocial(userId, link, description);
-                        System.out.println("Social added.");
-                    } catch (Exception e) {
-                        System.out.println("Error adding social: " + e.getMessage());
-                    }
-                    break;
-                case 3:
-                    try {
-                        List<Social> socials = new SocialDao().getSocials(userId);
-                        if (socials.isEmpty()) {
-                            System.out.println("No socials to delete.");
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid number. Please input a valid number.");
+                } catch (Exception e) {
+                    System.out.println("Error deleting social: " + e.getMessage());
+                }
+            } else if (choice == 3) {
+                try {
+                    if (socials.isEmpty()) {
+                        System.out.println("No socials to update.");
+                    } else {
+                        System.out.print("Enter the number of the social to update: ");
+                        int socialIndex = Integer.parseInt(scanner.nextLine());
+                        if (socialIndex >= 0 && socialIndex < socials.size()) {
+                            Social socialToUpdate = socials.get(socialIndex);
+                            System.out.print("Enter new link: ");
+                            String newLink = scanner.nextLine();
+                            System.out.print("Enter new description: ");
+                            String newDescription = scanner.nextLine();
+                            new SocialDao().updateSocial(userId, socialToUpdate.link(), newLink, newDescription);
+                            System.out.println("Social updated.");
                         } else {
-                            for (int i = 0; i < socials.size(); i++) {
-                                System.out.println(i + ". " + socials.get(i).link() + ": "
-                                        + socials.get(i).description());
-                            }
-                            System.out.print("Enter the number of the social to delete: ");
-                            int socialIndex = Integer.parseInt(scanner.nextLine()) - 1;
-                            if (socialIndex >= 0 && socialIndex < socials.size()) {
-                                Social socialToDelete = socials.get(socialIndex);
-                                new SocialDao().deleteSocial(userId, socialToDelete.link());
-                                System.out.println("Social deleted.");
-                            } else {
-                                System.out.println("Invalid social number.");
-                            }
+                            System.out.println("Invalid social number.");
                         }
-                    } catch (NumberFormatException e) {
-                        System.out.println("Invalid number. Please input a valid number.");
-                    } catch (Exception e) {
-                        System.out.println("Error deleting social: " + e.getMessage());
                     }
-                    break;
-                case 4:
-                    try {
-                        List<Social> socials = new SocialDao().getSocials(userId);
-                        if (socials.isEmpty()) {
-                            System.out.println("No socials to update.");
-                        } else {
-                            for (int i = 0; i < socials.size(); i++) {
-                                System.out.println(i + ". " + socials.get(i).link() + ": "
-                                        + socials.get(i).description());
-                            }
-                            System.out.print("Enter the number of the social to update: ");
-                            int socialIndex = Integer.parseInt(scanner.nextLine()) - 1;
-                            if (socialIndex >= 0 && socialIndex < socials.size()) {
-                                Social socialToUpdate = socials.get(socialIndex);
-                                System.out.print("Enter new link: ");
-                                String newLink = scanner.nextLine();
-                                System.out.print("Enter new description: ");
-                                String newDescription = scanner.nextLine();
-                                new SocialDao().updateSocial(userId, socialToUpdate.link(), newLink, newDescription);
-                                System.out.println("Social updated.");
-                            } else {
-                                System.out.println("Invalid social number.");
-                            }
-                        }
-                    } catch (NumberFormatException e) {
-                        System.out.println("Invalid number. Please input a valid number.");
-                    } catch (Exception e) {
-                        System.out.println("Error updating social: " + e.getMessage());
-                    }
-                case 5:
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please try again.");
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid number. Please input a valid number.");
+                } catch (Exception e) {
+                    System.out.println("Error updating social: " + e.getMessage());
+                }
+            } else if (choice == 4) {
+            } else {
+                System.out.println("Invalid choice. Please try again.");
             }
         }
     }
@@ -482,6 +458,7 @@ class ScannerTagView implements Runnable {
                     }
                 }
 
+                System.out.println("Actions:");
                 if (!readonly) {
                     System.out.println("1. Add Tag");
                     System.out.println("2. Delete Tag");
