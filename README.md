@@ -44,7 +44,7 @@ in the current terminal.
 ```shell
 echo "MYSQL_USERNAME=root\nMYSQL_PASSWORD=password\nDB_LOCATION=cs157a_mysql:3306/pcparts" > app.properties
 docker network create -d bridge cs157a_net
-docker run -d --name cs157a_mysql --network=cs157a_net -e MYSQL_ROOT_PASSWORD=password -v "$(pwd)/resource/createdb.sql":/docker-entrypoint-initdb.d/createdb.sql mysql
+docker run -d --name cs157a_mysql --network=cs157a_net -e MYSQL_ROOT_PASSWORD=password -v "$(pwd)/resource/createdb.sql":/docker-entrypoint-initdb.d/createdb.sql mysql:9
 sleep 20  # wait for mysql to start
 docker run -it --rm --name pcpart_java -v "$(pwd)":/usr/src/mymaven -w /usr/src/mymaven  --network=cs157a_net maven:3.9-amazoncorretto-17-al2023 mvn clean compile exec:java
 ```
